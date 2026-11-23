@@ -26,6 +26,7 @@
 
 use core\output\notification;
 use enrol_event\form\registration_form;
+use enrol_event\local\event_status;
 use enrol_event\local\landing_access;
 use enrol_event\local\landing_locator;
 use enrol_event\local\registration_exception;
@@ -81,10 +82,12 @@ $renderer = $PAGE->get_renderer('enrol_event');
 
 $form = null;
 $message = '';
+$notice = '';
 $messagetype = notification::NOTIFY_ERROR;
 if ($register && $userid) {
     $blocker = registration_manager::get_blocker($landingdata->instance, $landingdata->event, $userid);
-    if (!$blocker && registration_manager::is_full($landingdata->event)) {
+    $full = registration_manager::is_full($landingdata->event);
+    if (!$blocker && $full && empty($landingdata->event->waitlist)) {
         $blocker = 'erroreventfull';
     }
     if ($blocker) {
@@ -92,6 +95,7 @@ if ($register && $userid) {
         $messagetype = in_array($blocker, ['erroralreadyregistered', 'erroralreadyenrolled'], true)
             ? notification::NOTIFY_INFO : notification::NOTIFY_WARNING;
     } else {
+        $notice = $full ? get_string('waitlistnotice', 'enrol_event') : '';
         $form = new registration_form($pageurl, ['landing' => $landingdata, 'user' => $USER]);
         if ($form->is_cancelled()) {
             redirect($url);
@@ -101,12 +105,15 @@ if ($register && $userid) {
         }
         if ($data = $form->get_data()) {
             try {
-                registration_manager::register(
+                $reg = registration_manager::register(
                     (int) $landingdata->instance->id,
                     $userid,
                     registration_form::extract_answers($data),
                     !empty($data->consent)
                 );
+                if ((int) $reg->status === event_status::REG_WAITING) {
+                    redirect($url, get_string('waitlistjoined', 'enrol_event'), null, notification::NOTIFY_INFO);
+                }
                 redirect(
                     new moodle_url('/course/view.php', ['id' => $course->id]),
                     get_string('registrationcomplete', 'enrol_event'),
@@ -126,6 +133,9 @@ if ($message !== '') {
     echo $OUTPUT->notification($message, $messagetype);
 }
 if ($form) {
+    if ($notice !== '') {
+        echo $OUTPUT->notification($notice, notification::NOTIFY_INFO);
+    }
     echo html_writer::tag('section', $form->render(), ['class' => 'enrol-event-registration', 'id' => 'enrol-event-registration']);
 }
 echo $renderer->render(new landing($landingdata, $userid));

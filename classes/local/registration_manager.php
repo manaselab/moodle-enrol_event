@@ -19,7 +19,10 @@ namespace enrol_event\local;
 use context_course;
 use core_text;
 use core\lock\lock_config;
+use enrol_event\event\registration_cancelled;
 use enrol_event\event\registration_created;
+use enrol_event\event\registration_promoted;
+use enrol_event\event\registration_waitlisted;
 use stdClass;
 
 /**
@@ -40,9 +43,6 @@ class registration_manager {
 
     /** @var int Longest long text answer. */
     public const MAXTEXTAREA = 5000;
-
-    /** @var int Seconds to wait for the lock of an instance. */
-    private const LOCKTIMEOUT = 10;
 
     /**
      * Returns why a user cannot register, before the answers are looked at.
@@ -120,7 +120,7 @@ class registration_manager {
     }
 
     /**
-     * Registers a user and enrols her in the course.
+     * Registers a user and enrols her in the course, or puts her on the waiting list when the event is full.
      *
      * @param int $enrolid enrol instance id
      * @param int $userid
@@ -128,7 +128,7 @@ class registration_manager {
      * @param bool $consent whether the consent box was ticked
      * @param int|null $now current time
      * @param string|null $ip remote address for the rate limit, null for getremoteaddr()
-     * @return stdClass the registration row
+     * @return stdClass the registration row, with status waiting when the event was full and has a waiting list
      * @throws registration_exception when the registration is refused
      */
     public static function register(
@@ -161,7 +161,7 @@ class registration_manager {
             throw new registration_exception(...reset($errors));
         }
 
-        $lock = lock_config::get_lock_factory('enrol_event')->get_lock('instance' . $enrolid, self::LOCKTIMEOUT);
+        $lock = lock_config::get_lock_factory('enrol_event')->get_lock('instance' . $enrolid, waitlist_manager::LOCKTIMEOUT);
         if (!$lock) {
             throw new registration_exception('errorlockbusy');
         }
@@ -170,11 +170,12 @@ class registration_manager {
             if ($blocker) {
                 throw new registration_exception($blocker);
             }
-            if (self::is_full($event)) {
+            $waiting = self::is_full($event);
+            if ($waiting && empty($event->waitlist)) {
                 throw new registration_exception('erroreventfull');
             }
             try {
-                $reg = self::store($instance, $userid, $values, $now);
+                $reg = self::store($instance, $userid, $values, $now, $waiting);
             } catch (\dml_write_exception $e) {
                 // Unique index on enrolid and userid: another submit of the same user got in first.
                 if ($DB->record_exists('enrol_event_reg', ['enrolid' => $enrolid, 'userid' => $userid])) {
@@ -186,15 +187,157 @@ class registration_manager {
             $lock->release();
         }
 
-        registration_created::create([
-            'objectid' => $reg->id,
-            'context' => context_course::instance($instance->courseid),
-            'userid' => $userid,
-            'relateduserid' => $userid,
-            'other' => ['enrolid' => $enrolid],
-        ])->trigger();
+        self::trigger($waiting ? registration_waitlisted::class : registration_created::class, $reg, $instance, $userid);
 
         return $reg;
+    }
+
+    /**
+     * Whether a user may cancel her own registration, the permission part.
+     *
+     * A registered user needs enrol/event:unenrolself. A user on the waiting list has no enrolment and
+     * so no role, she can always withdraw.
+     *
+     * @param context_course $context
+     * @param int $userid
+     * @param int|null $regstatus registration row status of the user
+     * @return bool
+     */
+    public static function can_cancel_own(context_course $context, int $userid, ?int $regstatus): bool {
+        if ($regstatus === event_status::REG_WAITING) {
+            return $userid > 0;
+        }
+        return $regstatus === event_status::REG_REGISTERED && has_capability('enrol/event:unenrolself', $context, $userid);
+    }
+
+    /**
+     * Cancels the registration of a user on her own request.
+     *
+     * Checks that the event is not over, applies the rate limit shared with registering, then
+     * runs {@see self::cancel()}. The caller checks the permission, see {@see self::can_cancel_own()}.
+     *
+     * @param int $enrolid enrol instance id
+     * @param int $userid
+     * @param int|null $now current time
+     * @param string|null $ip remote address for the rate limit, null for getremoteaddr()
+     * @return stdClass the registration row
+     * @throws registration_exception when the cancellation is refused
+     */
+    public static function cancel_own(int $enrolid, int $userid, ?int $now = null, ?string $ip = null): stdClass {
+        global $DB;
+
+        $now ??= time();
+        $event = $DB->get_record('enrol_event', ['enrolid' => $enrolid]);
+        if (!$event) {
+            throw new registration_exception('errornotavailable');
+        }
+        $status = event_status::get_user_status($enrolid, $userid);
+        if ($status !== event_status::REG_REGISTERED && $status !== event_status::REG_WAITING) {
+            throw new registration_exception('errornotregistered');
+        }
+        if ($now >= (int) $event->timeend) {
+            throw new registration_exception('erroreventpast');
+        }
+        $limiter = rate_limiter::from_config(static fn() => $now);
+        if (!$limiter->attempt($userid, $ip ?? getremoteaddr(''))) {
+            throw new registration_exception('errorratelimit');
+        }
+        return self::cancel($enrolid, $userid, $userid, $now);
+    }
+
+    /**
+     * Cancels a registration and promotes the next waiting users.
+     *
+     * Under the lock of the instance and in one transaction: the row becomes cancelled, a registered
+     * user is unenrolled by this instance only (other enrolments stay), then waiting users take the
+     * free places. It is also the entry point for managers and for unenrolments done by other
+     * means, where the enrolment is already gone. No rate limit and no permission check here.
+     *
+     * @param int $enrolid enrol instance id
+     * @param int $userid user whose registration is cancelled
+     * @param int $actorid user doing it
+     * @param int|null $now current time
+     * @return stdClass the registration row
+     * @throws registration_exception when there is nothing to cancel or the lock is busy
+     */
+    public static function cancel(int $enrolid, int $userid, int $actorid, ?int $now = null): stdClass {
+        global $DB;
+
+        $now ??= time();
+        $instance = $DB->get_record('enrol', ['id' => $enrolid, 'enrol' => 'event']);
+        $event = $DB->get_record('enrol_event', ['enrolid' => $enrolid]);
+        if (!$instance || !$event) {
+            throw new registration_exception('errornotavailable');
+        }
+
+        $lock = lock_config::get_lock_factory('enrol_event')->get_lock('instance' . $enrolid, waitlist_manager::LOCKTIMEOUT);
+        if (!$lock) {
+            throw new registration_exception('errorlockbusy');
+        }
+        try {
+            $reg = $DB->get_record('enrol_event_reg', ['enrolid' => $enrolid, 'userid' => $userid]);
+            if (!$reg || (int) $reg->status === event_status::REG_CANCELLED) {
+                throw new registration_exception('errornotregistered');
+            }
+            $wasregistered = (int) $reg->status === event_status::REG_REGISTERED;
+
+            $transaction = $DB->start_delegated_transaction();
+            try {
+                $reg->status = event_status::REG_CANCELLED;
+                $reg->timecancelled = $now;
+                $reg->timemodified = $now;
+                $DB->update_record('enrol_event_reg', $reg);
+                $promoted = [];
+                if ($wasregistered) {
+                    if ($DB->record_exists('user_enrolments', ['enrolid' => $enrolid, 'userid' => $userid])) {
+                        enrol_get_plugin('event')->unenrol_user($instance, $userid);
+                    }
+                    $promoted = waitlist_manager::promote_locked($instance, $event, $now);
+                }
+            } catch (\Throwable $e) {
+                $transaction->rollback($e);
+            }
+            $transaction->allow_commit();
+        } finally {
+            $lock->release();
+        }
+
+        self::trigger(registration_cancelled::class, $reg, $instance, $actorid);
+        self::trigger_promoted($promoted, $instance, $actorid);
+        return $reg;
+    }
+
+    /**
+     * Triggers the promoted event of each registration.
+     *
+     * @param stdClass[] $regs registration rows
+     * @param stdClass $instance enrol row
+     * @param int $actorid user that caused the promotion
+     * @return void
+     */
+    public static function trigger_promoted(array $regs, stdClass $instance, int $actorid): void {
+        foreach ($regs as $reg) {
+            self::trigger(registration_promoted::class, $reg, $instance, $actorid);
+        }
+    }
+
+    /**
+     * Triggers a registration event.
+     *
+     * @param string $class event class
+     * @param stdClass $reg registration row
+     * @param stdClass $instance enrol row
+     * @param int $actorid user that caused it
+     * @return void
+     */
+    private static function trigger(string $class, stdClass $reg, stdClass $instance, int $actorid): void {
+        $class::create([
+            'objectid' => $reg->id,
+            'context' => context_course::instance($instance->courseid),
+            'userid' => $actorid,
+            'relateduserid' => $reg->userid,
+            'other' => ['enrolid' => $instance->id],
+        ])->trigger();
     }
 
     /**
@@ -206,16 +349,17 @@ class registration_manager {
      * @param int $userid
      * @param string[] $values question id => normalised answer
      * @param int $now
+     * @param bool $waiting true to queue the user instead of enrolling her
      * @return stdClass the registration row
      */
-    private static function store(stdClass $instance, int $userid, array $values, int $now): stdClass {
+    private static function store(stdClass $instance, int $userid, array $values, int $now, bool $waiting = false): stdClass {
         global $DB;
 
         $transaction = $DB->start_delegated_transaction();
         try {
             $reg = $DB->get_record('enrol_event_reg', ['enrolid' => $instance->id, 'userid' => $userid]);
             $fields = [
-                'status' => event_status::REG_REGISTERED,
+                'status' => $waiting ? event_status::REG_WAITING : event_status::REG_REGISTERED,
                 'source' => self::SOURCE_SELF,
                 'timeconsented' => $now,
                 'timeregistered' => $now,
@@ -243,7 +387,9 @@ class registration_manager {
                     'value' => $value,
                 ]);
             }
-            enrol_get_plugin('event')->enrol_user($instance, $userid, (int) $instance->roleid);
+            if (!$waiting) {
+                enrol_get_plugin('event')->enrol_user($instance, $userid, (int) $instance->roleid);
+            }
         } catch (\Throwable $e) {
             $transaction->rollback($e);
         }

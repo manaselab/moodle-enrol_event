@@ -246,6 +246,57 @@ final class landing_test extends \advanced_testcase {
         $this->assertStringContainsString(' - ', $multiday['date']);
     }
 
+    public function test_cancel_link_for_registered_and_waiting_users_only(): void {
+        $this->resetAfterTest();
+        $landing = $this->create_landing(['maxplaces' => 1, 'waitlist' => 1]);
+        $generator = $this->getDataGenerator()->get_plugin_generator('enrol_event');
+        $registered = $this->getDataGenerator()->create_user();
+        $waiting = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($registered->id, $landing->course->id, 'student', 'event');
+        $generator->create_registration(['enrolid' => $landing->instance->id, 'userid' => $registered->id]);
+        $generator->create_registration([
+            'enrolid' => $landing->instance->id, 'userid' => $waiting->id,
+            'status' => \enrol_event\local\event_status::REG_WAITING,
+        ]);
+
+        $data = $this->export($landing, (int) $registered->id);
+        $this->assertTrue($data->hascancel);
+        $this->assertStringContainsString('/enrol/event/cancel.php?enrolid=' . $landing->instance->id, $data->cancelurl);
+        $this->assertFalse($data->haswaitingnotice);
+
+        $data = $this->export($landing, (int) $waiting->id);
+        $this->assertTrue($data->hascancel);
+        $this->assertTrue($data->haswaitingnotice);
+        $this->assertSame('waiting', $data->status);
+        $this->assertTrue($data->register === null);
+
+        $this->assertFalse($this->export($landing, (int) $other->id)->hascancel);
+        $this->assertFalse($this->export($landing)->hascancel);
+        $this->assertFalse($this->export($landing, (int) $waiting->id, self::START + DAYSECS)->hascancel);
+    }
+
+    public function test_full_event_offers_the_waiting_list_only_when_enabled(): void {
+        $this->resetAfterTest();
+        $withlist = $this->create_landing(['maxplaces' => 1, 'waitlist' => 1]);
+        $without = $this->create_landing(['maxplaces' => 1, 'waitlist' => 0]);
+        $user = $this->getDataGenerator()->create_user();
+        foreach ([$withlist, $without] as $landing) {
+            $this->getDataGenerator()->get_plugin_generator('enrol_event')->create_registration([
+                'enrolid' => $landing->instance->id,
+                'userid' => $this->getDataGenerator()->create_user()->id,
+            ]);
+        }
+
+        $data = $this->export($withlist, (int) $user->id);
+        $this->assertSame('full', $data->status);
+        $this->assertSame('Join the waiting list', $data->register->label);
+        $this->assertFalse($data->register->disabled);
+
+        $data = $this->export($without, (int) $user->id);
+        $this->assertTrue($data->register->disabled);
+    }
+
     public function test_renderer_outputs_the_stable_classes(): void {
         global $PAGE;
 
