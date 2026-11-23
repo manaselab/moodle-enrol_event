@@ -61,4 +61,59 @@ class observer {
             }
         }
     }
+
+    /**
+     * Sends the cancellation message.
+     *
+     * @param \enrol_event\event\registration_cancelled $event
+     * @return void
+     */
+    public static function registration_cancelled(\enrol_event\event\registration_cancelled $event): void {
+        self::notify(local\notifier::CANCELLED, $event);
+    }
+
+    /**
+     * Sends the confirmation message.
+     *
+     * @param \enrol_event\event\registration_created $event
+     * @return void
+     */
+    public static function registration_created(\enrol_event\event\registration_created $event): void {
+        self::notify(local\notifier::CONFIRMED, $event);
+    }
+
+    /**
+     * Sends the promotion message.
+     *
+     * @param \enrol_event\event\registration_promoted $event
+     * @return void
+     */
+    public static function registration_promoted(\enrol_event\event\registration_promoted $event): void {
+        self::notify(local\notifier::PROMOTED, $event);
+    }
+
+    /**
+     * Sends the waiting list message.
+     *
+     * @param \enrol_event\event\registration_waitlisted $event
+     * @return void
+     */
+    public static function registration_waitlisted(\enrol_event\event\registration_waitlisted $event): void {
+        self::notify(local\notifier::WAITLISTED, $event);
+    }
+
+    /**
+     * Sends a message for a registration event. A failure never breaks the registration that fired it.
+     *
+     * @param string $name message provider
+     * @param \core\event\base $event
+     * @return void
+     */
+    private static function notify(string $name, \core\event\base $event): void {
+        try {
+            local\notifier::send($name, (int) $event->objectid);
+        } catch (\Throwable $e) {
+            debugging('enrol_event could not send ' . $name . ': ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
 }
