@@ -33,4 +33,32 @@ class observer {
     public static function course_deleted(\core\event\course_deleted $event): void {
         local\cleanup::delete_course_data((int) $event->objectid);
     }
+
+    /**
+     * Cancels the registration of a user unenrolled from an event instance by any other means, and promotes the next one.
+     *
+     * Cancelling through the plugin sets the status before it unenrols, so this finds nothing to do.
+     * The status is read before the lock is taken: the event can be dispatched while the plugin
+     * still holds the lock of the instance.
+     *
+     * @param \core\event\user_enrolment_deleted $event
+     * @return void
+     */
+    public static function user_enrolment_deleted(\core\event\user_enrolment_deleted $event): void {
+        if (($event->other['enrol'] ?? '') !== 'event') {
+            return;
+        }
+        $enrolid = (int) ($event->other['userenrolment']['enrolid'] ?? 0);
+        $userid = (int) $event->relateduserid;
+        if (local\event_status::get_user_status($enrolid, $userid) !== local\event_status::REG_REGISTERED) {
+            return;
+        }
+        try {
+            local\registration_manager::cancel($enrolid, $userid, (int) $event->userid);
+        } catch (local\registration_exception $e) {
+            if ($e->errorcode !== 'errornotregistered') {
+                throw $e;
+            }
+        }
+    }
 }

@@ -232,6 +232,54 @@ final class view_test extends \advanced_testcase {
         $this->assertStringNotContainsString('name="consent"', $output);
     }
 
+    public function test_full_event_with_a_waiting_list_shows_the_form_with_a_notice(): void {
+        $instance = $this->create_event(['maxplaces' => 1, 'waitlist' => 1]);
+        $generator = $this->getDataGenerator();
+        \enrol_event\local\registration_manager::register((int) $instance->id, (int) $generator->create_user()->id, [], true);
+        $this->setUser($generator->create_user());
+
+        $output = $this->run_view(['id' => $instance->id, 'register' => 1]);
+
+        $this->assertStringContainsString('you join the waiting list', $output);
+        $this->assertStringContainsString('name="consent"', $output);
+        $this->assertStringContainsString('Join the waiting list', $output);
+    }
+
+    public function test_submit_on_a_full_event_joins_the_waiting_list_without_enrolling(): void {
+        global $DB;
+
+        $instance = $this->create_event(['maxplaces' => 1, 'waitlist' => 1]);
+        $generator = $this->getDataGenerator();
+        \enrol_event\local\registration_manager::register((int) $instance->id, (int) $generator->create_user()->id, [], true);
+        $user = $generator->create_user();
+        $this->setUser($user);
+        $post = $this->submission(['consent' => 1, 'enrolid' => $instance->id]);
+
+        $this->run_view_expecting_redirect(['id' => $instance->id, 'register' => 1], $post);
+
+        $this->assertEquals(
+            \enrol_event\local\event_status::REG_WAITING,
+            $DB->get_field('enrol_event_reg', 'status', ['enrolid' => $instance->id, 'userid' => $user->id])
+        );
+        $this->assertFalse(is_enrolled(\context_course::instance($instance->courseid), $user));
+    }
+
+    public function test_waiting_user_sees_the_notice_and_the_cancel_link(): void {
+        $instance = $this->create_event(['maxplaces' => 1, 'waitlist' => 1]);
+        $generator = $this->getDataGenerator();
+        \enrol_event\local\registration_manager::register((int) $instance->id, (int) $generator->create_user()->id, [], true);
+        $user = $generator->create_user();
+        \enrol_event\local\registration_manager::register((int) $instance->id, (int) $user->id, [], true);
+        $this->setUser($user);
+
+        $output = $this->run_view(['id' => $instance->id]);
+
+        $this->assertStringContainsString('You are on the waiting list.', $output);
+        $this->assertStringContainsString('enrol-event-landing__cancel', $output);
+        $this->assertStringContainsString('/enrol/event/cancel.php?enrolid=' . $instance->id, $output);
+        $this->assertStringNotContainsString('enrol-event-landing__register', $output);
+    }
+
     public function test_registered_user_sees_the_state_and_no_form(): void {
         $instance = $this->create_event();
         $user = $this->getDataGenerator()->create_user();

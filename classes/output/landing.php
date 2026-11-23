@@ -129,6 +129,15 @@ class landing implements renderable, templatable {
         $data->register = $hasaccess ? null : $this->get_register_action($status);
         $data->hasregister = $data->register !== null;
 
+        $data->waitingnotice = $status === event_status::WAITING ? get_string('waitingnotice', 'enrol_event') : '';
+        $data->haswaitingnotice = $data->waitingnotice !== '';
+        $cancellable = ($isregistered || $status === event_status::WAITING)
+            && $this->now < (int) $event->timeend
+            && registration_manager::can_cancel_own($context, $this->userid, $regstatus);
+        $data->hascancel = $cancellable;
+        $data->cancelurl = $cancellable
+            ? (new moodle_url('/enrol/event/cancel.php', ['enrolid' => $instance->id]))->out(false) : '';
+
         $data->calendarics = $this->get_ics_url()->out(false);
         $data->calendargoogle = calendar_links::google($this->landing);
         $data->calendaroutlook = calendar_links::outlook($this->landing);

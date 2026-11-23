@@ -442,15 +442,6 @@ final class registration_manager_test extends \advanced_testcase {
         $this->assertFalse(is_enrolled(\context_course::instance($instance->courseid), $third));
     }
 
-    public function test_full_event_with_waiting_list_still_refuses_in_this_phase(): void {
-        $this->resetAfterTest();
-        $instance = $this->create_instance(['maxplaces' => 1, 'waitlist' => 1]);
-        $first = $this->getDataGenerator()->create_user();
-        $second = $this->getDataGenerator()->create_user();
-        registration_manager::register((int) $instance->id, (int) $first->id, [], true);
-        $this->assert_refused('erroreventfull', $instance, (int) $second->id, [], true);
-    }
-
     public function test_unlimited_event_is_never_full(): void {
         global $DB;
 

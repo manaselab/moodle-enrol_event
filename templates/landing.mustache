@@ -52,6 +52,10 @@
         "accessnotice": "",
         "hascourse": false,
         "courseurl": "https://example.com/course/view.php?id=2",
+        "haswaitingnotice": false,
+        "waitingnotice": "",
+        "hascancel": false,
+        "cancelurl": "https://example.com/enrol/event/cancel.php?enrolid=1",
         "hasregister": true,
         "register": {"label": "Register", "url": "https://example.com/enrol/event/view.php?id=1&register=1", "disabled": false},
         "calendarics": "https://example.com/enrol/event/ics.php?id=1",
@@ -120,6 +124,14 @@
                         <a class="btn btn-primary enrol-event-landing__course" href="{{courseurl}}">{{#str}} gotocourse, enrol_event {{/str}}</a>
                     </div>
                 {{/hascourse}}
+                {{#haswaitingnotice}}
+                    <p class="enrol-event-landing__waiting">{{waitingnotice}}</p>
+                {{/haswaitingnotice}}
+                {{#hascancel}}
+                    <div class="enrol-event-landing__actions">
+                        <a class="btn btn-secondary enrol-event-landing__cancel" href="{{cancelurl}}">{{#str}} cancelregistration, enrol_event {{/str}}</a>
+                    </div>
+                {{/hascancel}}
                 {{#hasregister}}
                     {{#register}}
                         <div class="enrol-event-landing__actions">

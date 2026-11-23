@@ -25,6 +25,7 @@
 use enrol_event\local\cleanup;
 use enrol_event\local\landing_access;
 use enrol_event\local\landing_locator;
+use enrol_event\local\waitlist_manager;
 
 /**
  * Event registration enrolment plugin class.
@@ -641,6 +642,9 @@ class enrol_event_plugin extends enrol_plugin {
         $result = parent::update_instance($instance, $data);
         $this->save_event((int) $instance->id, (int) $instance->courseid, $data, $existing);
         $transaction->allow_commit();
+
+        // More places, or an instance enabled again, may let waiting users in.
+        waitlist_manager::promote_available((int) $instance->id);
 
         return $result;
     }

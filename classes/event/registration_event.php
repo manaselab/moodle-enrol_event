@@ -1,0 +1,86 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace enrol_event\event;
+
+/**
+ * Base of the registration events: course context, one registration row, the enrol instance in other.
+ *
+ * Other data: enrolid, the enrol instance.
+ *
+ * @package    enrol_event
+ * @copyright  2026 Antoni Bertran
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+abstract class registration_event extends \core\event\base {
+    #[\Override]
+    protected function init() {
+        $this->data['edulevel'] = self::LEVEL_PARTICIPATING;
+        $this->data['objecttable'] = 'enrol_event_reg';
+    }
+
+    #[\Override]
+    public function get_url() {
+        $plugin = enrol_get_plugin('event');
+        return $plugin->get_landing_url((int) $this->other['enrolid'])
+            ?? new \moodle_url('/course/view.php', ['id' => $this->courseid]);
+    }
+
+    /**
+     * Returns the string parameters of the description.
+     *
+     * @return array
+     */
+    protected function get_description_data(): array {
+        return [
+            'userid' => $this->userid,
+            'relateduserid' => $this->relateduserid,
+            'enrolid' => $this->other['enrolid'],
+        ];
+    }
+
+    #[\Override]
+    protected function validate_data() {
+        parent::validate_data();
+        if ($this->contextlevel != CONTEXT_COURSE) {
+            throw new \coding_exception('The context must be the course context.');
+        }
+        if (!isset($this->relateduserid)) {
+            throw new \coding_exception('The relateduserid must be set.');
+        }
+        if (!isset($this->other['enrolid'])) {
+            throw new \coding_exception('The enrolid must be set in other.');
+        }
+    }
+
+    /**
+     * Returns the mapping of the object id for restore.
+     *
+     * @return array
+     */
+    public static function get_objectid_mapping() {
+        return ['db' => 'enrol_event_reg', 'restore' => \core\event\base::NOT_MAPPED];
+    }
+
+    /**
+     * Returns the mapping of the other data for restore.
+     *
+     * @return array
+     */
+    public static function get_other_mapping() {
+        return ['enrolid' => ['db' => 'enrol', 'restore' => \core\event\base::NOT_MAPPED]];
+    }
+}
