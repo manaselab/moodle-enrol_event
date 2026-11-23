@@ -1,0 +1,152 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_event/landing
+
+    Landing page of an event.
+
+    The enrol-event-landing__* classes and the tone modifier are stable, themes style them with CSS.
+    Tones: info, progress, neutral, danger, success.
+
+    Example context (json):
+    {
+        "title": "Spring meetup",
+        "summary": "A short evening of talks.",
+        "hassummary": true,
+        "hasbanner": true,
+        "bannerurl": "https://example.com/banner.jpg",
+        "hasdescription": true,
+        "description": "<p>Agenda and details.</p>",
+        "status": "open",
+        "statuslabel": "Open",
+        "tone": "success",
+        "datetext": "Tuesday, 5 January 2027",
+        "timetext": "10:00 - 11:00",
+        "hastime": true,
+        "timezonename": "Europe/Madrid",
+        "startiso": "2027-01-05T09:00:00Z",
+        "endiso": "2027-01-05T10:00:00Z",
+        "modality": "Hybrid",
+        "haslocation": true,
+        "location": "Main hall",
+        "hasmeeting": true,
+        "meetingurl": "https://example.com/meet",
+        "hasmeetinghint": false,
+        "hasplaces": true,
+        "places": "12 of 40 places left",
+        "hasaccess": false,
+        "accessnotice": "",
+        "hascourse": false,
+        "courseurl": "https://example.com/course/view.php?id=2",
+        "hasregister": true,
+        "register": {"label": "Register", "url": "https://example.com/enrol/event/view.php?id=1&register=1", "disabled": false},
+        "calendarics": "https://example.com/enrol/event/ics.php?id=1",
+        "calendargoogle": "https://calendar.google.com/calendar/render",
+        "calendaroutlook": "https://outlook.live.com/calendar/0/deeplink/compose",
+        "hasprivacy": true,
+        "privacynotice": "<p>We use your data to manage this event.</p>"
+    }
+}}
+<article class="enrol-event-landing enrol-event-landing--{{status}}" data-status="{{status}}">
+    {{#hasbanner}}
+        <div class="enrol-event-landing__banner">
+            <img class="enrol-event-landing__bannerimage" src="{{bannerurl}}" alt="">
+        </div>
+    {{/hasbanner}}
+    <div class="enrol-event-landing__layout">
+        <div class="enrol-event-landing__main">
+            <header class="enrol-event-landing__header">
+                <h2 class="enrol-event-landing__title">{{{title}}}</h2>
+                {{#hassummary}}
+                    <p class="enrol-event-landing__summary">{{{summary}}}</p>
+                {{/hassummary}}
+            </header>
+            {{#hasdescription}}
+                <section class="enrol-event-landing__description">
+                    <h3 class="enrol-event-landing__heading">{{#str}} aboutevent, enrol_event {{/str}}</h3>
+                    <div class="enrol-event-landing__body">{{{description}}}</div>
+                </section>
+            {{/hasdescription}}
+        </div>
+        <aside class="enrol-event-landing__side">
+            <div class="enrol-event-landing__card">
+                <p class="enrol-event-landing__statusline">
+                    <span class="enrol-event-landing__status enrol-event-landing__status--{{tone}}" data-tone="{{tone}}">{{statuslabel}}</span>
+                    {{#hasplaces}}<span class="enrol-event-landing__places">{{places}}</span>{{/hasplaces}}
+                </p>
+                <dl class="enrol-event-landing__facts">
+                    <dt class="enrol-event-landing__label">{{#str}} when, enrol_event {{/str}}</dt>
+                    <dd class="enrol-event-landing__value enrol-event-landing__when">
+                        <time datetime="{{startiso}}">{{datetext}}</time>
+                        {{#hastime}}<br><span class="enrol-event-landing__time">{{timetext}}</span>{{/hastime}}
+                        <br><span class="enrol-event-landing__timezone">{{timezonename}}</span>
+                    </dd>
+                    <dt class="enrol-event-landing__label">{{#str}} modality, enrol_event {{/str}}</dt>
+                    <dd class="enrol-event-landing__value enrol-event-landing__modality">{{modality}}</dd>
+                    {{#haslocation}}
+                        <dt class="enrol-event-landing__label">{{#str}} where, enrol_event {{/str}}</dt>
+                        <dd class="enrol-event-landing__value enrol-event-landing__location">{{{location}}}</dd>
+                    {{/haslocation}}
+                    {{#hasmeeting}}
+                        <dt class="enrol-event-landing__label">{{#str}} meetinglink, enrol_event {{/str}}</dt>
+                        <dd class="enrol-event-landing__value enrol-event-landing__meeting">
+                            <a href="{{meetingurl}}" rel="noopener noreferrer">{{#str}} joinmeeting, enrol_event {{/str}}</a>
+                        </dd>
+                    {{/hasmeeting}}
+                    {{#hasmeetinghint}}
+                        <dt class="enrol-event-landing__label">{{#str}} meetinglink, enrol_event {{/str}}</dt>
+                        <dd class="enrol-event-landing__value enrol-event-landing__meetinghint">{{#str}} meetinglinkhidden, enrol_event {{/str}}</dd>
+                    {{/hasmeetinghint}}
+                </dl>
+                {{#hasaccess}}
+                    <p class="enrol-event-landing__access">{{accessnotice}}</p>
+                {{/hasaccess}}
+                {{#hascourse}}
+                    <div class="enrol-event-landing__actions">
+                        <a class="btn btn-primary enrol-event-landing__course" href="{{courseurl}}">{{#str}} gotocourse, enrol_event {{/str}}</a>
+                    </div>
+                {{/hascourse}}
+                {{#hasregister}}
+                    {{#register}}
+                        <div class="enrol-event-landing__actions">
+                            {{#disabled}}
+                                <button type="button" class="btn btn-primary enrol-event-landing__register" disabled>{{label}}</button>
+                            {{/disabled}}
+                            {{^disabled}}
+                                <a class="btn btn-primary enrol-event-landing__register" href="{{url}}">{{label}}</a>
+                            {{/disabled}}
+                        </div>
+                    {{/register}}
+                {{/hasregister}}
+                <div class="enrol-event-landing__calendar">
+                    <h3 class="enrol-event-landing__heading">{{#str}} addtocalendar, enrol_event {{/str}}</h3>
+                    <ul class="enrol-event-landing__calendarlinks">
+                        <li><a class="enrol-event-landing__ics" href="{{calendarics}}">{{#str}} calendarics, enrol_event {{/str}}</a></li>
+                        <li><a class="enrol-event-landing__google" href="{{calendargoogle}}" target="_blank" rel="noopener noreferrer">{{#str}} calendargoogle, enrol_event {{/str}}</a></li>
+                        <li><a class="enrol-event-landing__outlook" href="{{calendaroutlook}}" target="_blank" rel="noopener noreferrer">{{#str}} calendaroutlook, enrol_event {{/str}}</a></li>
+                    </ul>
+                </div>
+                {{#hasprivacy}}
+                    <div class="enrol-event-landing__privacy">
+                        <h3 class="enrol-event-landing__heading">{{#str}} privacynotice, enrol_event {{/str}}</h3>
+                        <div class="enrol-event-landing__privacytext">{{{privacynotice}}}</div>
+                    </div>
+                {{/hasprivacy}}
+            </div>
+        </aside>
+    </div>
+</article>
