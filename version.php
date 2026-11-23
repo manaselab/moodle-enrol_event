@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026060100;
+$plugin->version = 2026112301;
 $plugin->requires = 2026042000;
 $plugin->supported = [502, 502];
 $plugin->component = 'enrol_event';

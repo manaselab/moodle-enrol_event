@@ -122,7 +122,7 @@ Everything else goes in a 1:1 plugin table. Reasons: the slug needs a unique ind
 | slug | char 100 | nullable, unique. `[a-z0-9-]{3,100}` |
 | timestart | int 10 | event start, UTC |
 | timeend | int 10 | event end, UTC |
-| timezone | char 100 | IANA name used for display and `.ics`, default `99` (user/server) |
+| timezone | char 100 | IANA name. `timestart` and `timeend` are typed in this timezone (decision 9) and it is used for display and `.ics`. The form offers `99` (editor's timezone) as the default option, but the stored value is always a real identifier (10.11) |
 | modality | int 2 | 0 online, 1 on site, 2 hybrid |
 | location | char 255 | on-site location, multilang allowed |
 | meetingurl | char 1333 | registered users only |
@@ -358,6 +358,7 @@ The confirmation message uses the instance subject and body. Placeholders: `{fir
 
 - `core_enrol\hook\before_user_enrolment_removed`: mark the row cancelled, promote.
 - `core_enrol\hook\before_enrol_instance_deleted`: clean tables, files, calendar events.
+- `\core\event\course_deleted` (observer, `db/events.php`): removes the rows and files of the course when the plugin was disabled and core skipped `delete_instance()`. Idempotent with `delete_instance()`.
 - `core_user\hook\before_user_deleted`: delete the user's rows and answers.
 - `core_enrol\hook\after_enrol_instance_status_updated`: show or hide calendar events.
 
@@ -440,6 +441,8 @@ Each commit carries its tests and keeps phpcs clean.
 - File-based MUC on several web nodes weakens rate limits (5.4).
 - `forcelogin` on makes every landing page require login (5.8).
 - Course events are invisible to non-enrolled visitors on the Home page (5.7).
+- Restore MUST call `parent::add_instance()` (as `enrol_lti` does), not the guarded `add_instance()`, which enforces one instance per course and validates the data.
+- The one-instance-per-course rule is check-then-insert. There is no unique key on `enrol.courseid`, so two concurrent adds can race.
 - The theme's "CSS only for other plugins" rule means landing page polish depends on a separate theme change.
 
 ## 10. Decisions (resolved with the user)
@@ -452,3 +455,7 @@ Each commit carries its tests and keeps phpcs clean.
 6. Site policies: both are compulsory and handled by the core login flow. The plugin has no policy code.
 7. No anonymous registration. The landing page stays public when the instance is public; the Register action requires login. Visitors go to the site login with a return URL to the landing page (signup link available when self-registration is on) and register in one step after login.
 8. Cancellation always requires login and an explicit confirmation; no token links.
+9. Event start and end are interpreted in the event timezone, not in the editor's timezone. The `date_time_selector` converts the typed wall clock time when the form is built, so the form reads the submitted `timezone` (else the stored one, else `99`) in `edit_instance_form()` and passes it as the selector `timezone` option. The same timezone is used to show the stored times when editing. The timezone select comes first among the event fields, before the date selectors. The stored timestamps stay UTC. `add_instance()` and `update_instance()` take absolute timestamps and do no conversion. Registration open and close dates stay in the editor's timezone. Tradeoff: the form relies on `optional_param()` during form definition, and changing the timezone select does not move the typed times until the form is saved, so the time typed is always the local time in the chosen timezone.
+10. Questions (phase 3): label up to 255 characters, each option up to 255, options must be unique per question (checkbox answers store option strings). The type of a question cannot change once it has answers, and its options cannot be removed or renamed (adding and reordering are allowed, answers store the option strings). Label and options are stored as typed (a `<` is kept) and escaped on output with `question_manager::format_text()`. Reordering and deleting go through POST with sesskey; the management page is `questions.php?enrolid=<enrolid>`, reached from the instance list icon and the instance form. The landing URL on the instance form reuses `core/copy_to_clipboard`, no own AMD module.
+11. (10.11) Stored timezone: the option `99` of the form means the timezone of the editor at save time. `add_instance()` and `update_instance()` replace `99` (or an empty value) with `core_date::get_user_timezone()`, so `enrol_event.timezone` is always a real identifier and the event does not move when a profile timezone changes. Named zones are kept as they are.
+12. Numeric text fields (`maxplaces`, `reminderhours`) are read as raw text so that values such as `many`, `1.5` or `1e3` fail validation instead of becoming 0. `add_instance()` also requires the event start and end, because the calendar events, the reminder and the `.ics` file need them.

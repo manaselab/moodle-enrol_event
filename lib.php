@@ -22,6 +22,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use enrol_event\local\cleanup;
+use enrol_event\local\landing_access;
+use enrol_event\local\landing_locator;
+
 /**
  * Event registration enrolment plugin class.
  *
@@ -30,6 +34,42 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class enrol_event_plugin extends enrol_plugin {
+    /** @var int Online event. */
+    public const MODALITY_ONLINE = 0;
+    /** @var int On-site event. */
+    public const MODALITY_ONSITE = 1;
+    /** @var int Hybrid event. */
+    public const MODALITY_HYBRID = 2;
+
+    /** @var int Landing page visible to everybody. */
+    public const VISIBILITY_PUBLIC = 0;
+    /** @var int Landing page visible to logged-in users only. */
+    public const VISIBILITY_LOGGEDIN = 1;
+
+    /** @var string[] Columns of the enrol_event table that can be set from instance data. */
+    private const FIELDS = [
+        'slug', 'timestart', 'timeend', 'timezone', 'modality', 'location', 'meetingurl', 'summary',
+        'description', 'descriptionformat', 'visibility', 'maxplaces', 'waitlist', 'privacynotice',
+        'privacynoticeformat', 'emailsubject', 'emailbody', 'emailbodyformat', 'reminderhours', 'sitecalendar',
+    ];
+
+    /** @var bool[] Editor fields, true when the field has its own file area. */
+    private const EDITORS = ['description' => true, 'privacynotice' => true, 'emailbody' => false];
+
+    /** @var int Largest number of places, the maxplaces column is int(10). */
+    public const MAXPLACES = 2147483647;
+
+    /** @var int Largest number of reminder hours, the reminderhours column is int(4). */
+    public const MAXREMINDERHOURS = 9999;
+
+    /** @var int[] Longest accepted text per field, taken from the column or form limits. */
+    private const LENGTHS = [
+        'name' => 255, 'location' => 255, 'meetingurl' => 1333, 'summary' => 1333, 'emailsubject' => 255,
+    ];
+
+    /** @var string[] Placeholders allowed in the confirmation email. */
+    private const PLACEHOLDERS = ['firstname', 'eventname', 'eventdate', 'location', 'meetingurl', 'cancelurl'];
+
     /**
      * Returns localised name of enrol instance.
      *
@@ -150,9 +190,161 @@ class enrol_event_plugin extends enrol_plugin {
             ]);
             $icon = new pix_icon('t/edit', get_string('edit'), 'core', ['class' => 'iconsmall']);
             $icons[] = $OUTPUT->action_icon($editlink, $icon);
+
+            $questionslink = new moodle_url('/enrol/event/questions.php', ['enrolid' => $instance->id]);
+            $icon = new pix_icon('i/settings', get_string('managequestions', 'enrol_event'), 'core', ['class' => 'iconsmall']);
+            $icons[] = $OUTPUT->action_icon($questionslink, $icon);
         }
 
         return $icons;
+    }
+
+    /**
+     * Returns the file options of the banner file manager.
+     *
+     * @param context $context
+     * @return array
+     */
+    public static function get_banner_options(context $context): array {
+        global $CFG;
+
+        return [
+            'subdirs' => 0,
+            'maxfiles' => 1,
+            'maxbytes' => get_user_max_upload_file_size($context, $CFG->maxbytes),
+            'accepted_types' => ['web_image'],
+        ];
+    }
+
+    /**
+     * Returns the options of the editors of the instance form.
+     *
+     * @param context $context
+     * @param bool $files whether the editor accepts files
+     * @return array
+     */
+    public static function get_editor_options(context $context, bool $files = true): array {
+        global $CFG;
+
+        return [
+            'context' => $context,
+            'subdirs' => 0,
+            'maxfiles' => $files ? EDITOR_UNLIMITED_FILES : 0,
+            'maxbytes' => $CFG->maxbytes,
+            'trusttext' => false,
+        ];
+    }
+
+    /**
+     * Checks the slug format.
+     *
+     * @param string $slug
+     * @return bool
+     */
+    public static function is_valid_slug(string $slug): bool {
+        return (bool) preg_match('/^[a-z0-9-]{3,100}\z/', $slug);
+    }
+
+    /**
+     * Returns the placeholders allowed in the confirmation email.
+     *
+     * @return string[]
+     */
+    public static function get_placeholders(): array {
+        return self::PLACEHOLDERS;
+    }
+
+    /**
+     * Checks the placeholder syntax of a text.
+     *
+     * @param string $text
+     * @return string[]|null unknown placeholders, or null when braces are unbalanced
+     */
+    public static function find_unknown_placeholders(string $text): ?array {
+        $unknown = [];
+        $rest = preg_replace_callback('/\{([^{}]*)\}/', function ($matches) use (&$unknown) {
+            if (!in_array($matches[1], self::PLACEHOLDERS, true)) {
+                $unknown[] = $matches[0];
+            }
+            return '';
+        }, $text);
+        if (strpbrk($rest, '{}') !== false) {
+            return null;
+        }
+        return array_values(array_unique($unknown));
+    }
+
+    /**
+     * Returns the event settings of an instance.
+     *
+     * @param int $enrolid
+     * @return stdClass|null
+     */
+    public function get_event_record(int $enrolid): ?stdClass {
+        global $DB;
+
+        $record = $DB->get_record('enrol_event', ['enrolid' => $enrolid]);
+        return $record ?: null;
+    }
+
+    /**
+     * Returns the URL of the landing page of an instance.
+     *
+     * It is view.php?e=<slug> when the instance has a slug, else view.php?id=<enrolid>.
+     *
+     * @param int $enrolid
+     * @return moodle_url|null null when the instance has no event settings
+     */
+    public function get_landing_url(int $enrolid): ?moodle_url {
+        $record = $this->get_event_record($enrolid);
+        if (!$record) {
+            return null;
+        }
+        $slug = trim((string) $record->slug);
+        if ($slug !== '') {
+            return new moodle_url('/enrol/event/view.php', ['e' => $slug]);
+        }
+        return new moodle_url('/enrol/event/view.php', ['id' => $enrolid]);
+    }
+
+    /**
+     * Adds the read-only landing page URL with a copy button to the instance form.
+     *
+     * @param MoodleQuickForm $mform
+     * @param int $enrolid
+     * @return void
+     */
+    private function add_landing_url_element(MoodleQuickForm $mform, int $enrolid): void {
+        global $PAGE;
+
+        $url = $this->get_landing_url($enrolid);
+        if (!$url) {
+            return;
+        }
+
+        $input = html_writer::empty_tag('input', [
+            'type' => 'text',
+            'id' => 'enrol_event_landingurl',
+            'class' => 'form-control',
+            'value' => $url->out(false),
+            'readonly' => 'readonly',
+            'aria-label' => get_string('landingurl', 'enrol_event'),
+        ]);
+        $button = html_writer::tag('button', get_string('copylandingurl', 'enrol_event'), [
+            'type' => 'button',
+            'class' => 'btn btn-secondary',
+            'data-action' => 'copytoclipboard',
+            'data-clipboard-target' => '#enrol_event_landingurl',
+            'data-clipboard-success-message' => get_string('landingurlcopied', 'enrol_event'),
+        ]);
+        $mform->addElement(
+            'static',
+            'landingurl',
+            get_string('landingurl', 'enrol_event'),
+            html_writer::div($input . $button, 'input-group')
+        );
+        $mform->addHelpButton('landingurl', 'landingurl', 'enrol_event');
+        $PAGE->requires->js_call_amd('core/copy_to_clipboard');
     }
 
     /**
@@ -161,9 +353,24 @@ class enrol_event_plugin extends enrol_plugin {
      * @return array
      */
     public function get_instance_defaults() {
+        $start = (int) ceil((time() + WEEKSECS) / HOURSECS) * HOURSECS;
+
         return [
             'status' => ENROL_INSTANCE_ENABLED,
             'roleid' => $this->get_config('roleid'),
+            'slug' => null,
+            'timestart' => $start,
+            'timeend' => $start + HOURSECS,
+            'timezone' => '99',
+            'modality' => self::MODALITY_ONLINE,
+            'visibility' => self::VISIBILITY_PUBLIC,
+            'maxplaces' => 0,
+            'waitlist' => 0,
+            'reminderhours' => (int) $this->get_config('reminderhours', 0),
+            'sitecalendar' => 1,
+            'emailsubject' => get_string('defaultemailsubject', 'enrol_event'),
+            'emailbody' => get_string('defaultemailbody', 'enrol_event'),
+            'emailbodyformat' => FORMAT_HTML,
         ];
     }
 
@@ -176,6 +383,28 @@ class enrol_event_plugin extends enrol_plugin {
      * @return void
      */
     public function edit_instance_form($instance, MoodleQuickForm $mform, $context) {
+        if (!empty($instance->id) && ($record = $this->get_event_record($instance->id))) {
+            foreach (self::FIELDS as $field) {
+                $instance->$field = $record->$field;
+            }
+        }
+        foreach (self::EDITORS as $field => $files) {
+            $instance->$field = $instance->$field ?? '';
+            $itemid = $files && !empty($instance->id) ? $instance->id : null;
+            $options = self::get_editor_options($context, $files);
+            $instance = file_prepare_standard_editor($instance, $field, $options, $context, 'enrol_event', $field, $itemid);
+        }
+        $instance = file_prepare_standard_filemanager(
+            $instance,
+            'banner',
+            self::get_banner_options($context),
+            $context,
+            'enrol_event',
+            'banner',
+            empty($instance->id) ? null : $instance->id
+        );
+
+        $mform->addElement('header', 'generalhdr', get_string('general'));
         $mform->addElement('text', 'name', get_string('custominstancename', 'enrol'), ['size' => '20', 'maxlength' => '255']);
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'server');
@@ -189,6 +418,134 @@ class enrol_event_plugin extends enrol_plugin {
 
         $roles = $this->extend_assignable_roles($context, $instance->roleid);
         $mform->addElement('select', 'roleid', get_string('role', 'enrol_event'), $roles);
+
+        $options = [
+            self::VISIBILITY_PUBLIC => get_string('visibilitypublic', 'enrol_event'),
+            self::VISIBILITY_LOGGEDIN => get_string('visibilityloggedin', 'enrol_event'),
+        ];
+        $mform->addElement('select', 'visibility', get_string('visibility', 'enrol_event'), $options);
+        $mform->addHelpButton('visibility', 'visibility', 'enrol_event');
+
+        $mform->addElement('text', 'slug', get_string('slug', 'enrol_event'), ['size' => '40', 'maxlength' => '100']);
+        $mform->setType('slug', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('slug', 'slug', 'enrol_event');
+
+        if (!empty($instance->id)) {
+            $this->add_landing_url_element($mform, (int) $instance->id);
+            $questionsurl = new moodle_url('/enrol/event/questions.php', ['enrolid' => $instance->id]);
+            $mform->addElement(
+                'static',
+                'managequestions',
+                get_string('questions', 'enrol_event'),
+                html_writer::link($questionsurl, get_string('managequestions', 'enrol_event'))
+            );
+        }
+
+        $mform->addElement('header', 'eventhdr', get_string('eventdetails', 'enrol_event'));
+        $timezones = core_date::get_list_of_timezones($instance->timezone ?? '99', true);
+        $timezones['99'] = get_string('timezoneeditor', 'enrol_event', core_date::get_user_timezone());
+        $mform->addElement('select', 'timezone', get_string('eventtimezone', 'enrol_event'), $timezones);
+        $mform->addHelpButton('timezone', 'eventtimezone', 'enrol_event');
+
+        $dateoptions = ['step' => 5, 'timezone' => self::get_form_timezone($instance)];
+        $mform->addElement('date_time_selector', 'timestart', get_string('timestart', 'enrol_event'), $dateoptions);
+        $mform->addHelpButton('timestart', 'timestart', 'enrol_event');
+        $mform->addElement('date_time_selector', 'timeend', get_string('timeend', 'enrol_event'), $dateoptions);
+
+        $options = [
+            self::MODALITY_ONLINE => get_string('modalityonline', 'enrol_event'),
+            self::MODALITY_ONSITE => get_string('modalityonsite', 'enrol_event'),
+            self::MODALITY_HYBRID => get_string('modalityhybrid', 'enrol_event'),
+        ];
+        $mform->addElement('select', 'modality', get_string('modality', 'enrol_event'), $options);
+
+        $mform->addElement('text', 'location', get_string('location', 'enrol_event'), ['size' => '60', 'maxlength' => '255']);
+        $mform->setType('location', PARAM_TEXT);
+        $mform->addHelpButton('location', 'location', 'enrol_event');
+        $mform->hideIf('location', 'modality', 'eq', self::MODALITY_ONLINE);
+
+        $mform->addElement('text', 'meetingurl', get_string('meetingurl', 'enrol_event'), ['size' => '60', 'maxlength' => '1333']);
+        $mform->setType('meetingurl', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('meetingurl', 'meetingurl', 'enrol_event');
+        $mform->hideIf('meetingurl', 'modality', 'eq', self::MODALITY_ONSITE);
+
+        $mform->addElement(
+            'filemanager',
+            'banner_filemanager',
+            get_string('banner', 'enrol_event'),
+            null,
+            self::get_banner_options($context)
+        );
+        $mform->addHelpButton('banner_filemanager', 'banner', 'enrol_event');
+
+        $mform->addElement('textarea', 'summary', get_string('summary', 'enrol_event'), ['rows' => 3, 'cols' => 60]);
+        $mform->setType('summary', PARAM_TEXT);
+        $mform->addHelpButton('summary', 'summary', 'enrol_event');
+
+        $mform->addElement(
+            'editor',
+            'description_editor',
+            get_string('description', 'enrol_event'),
+            null,
+            self::get_editor_options($context)
+        );
+        $mform->setType('description_editor', PARAM_RAW);
+        $mform->addHelpButton('description_editor', 'description', 'enrol_event');
+
+        $mform->addElement('header', 'registrationhdr', get_string('registration', 'enrol_event'));
+        $mform->addElement('date_time_selector', 'enrolstartdate', get_string('registrationopens', 'enrol_event'), [
+            'optional' => true,
+            'step' => 5,
+        ]);
+        $mform->addHelpButton('enrolstartdate', 'registrationopens', 'enrol_event');
+        $mform->addElement('date_time_selector', 'enrolenddate', get_string('registrationcloses', 'enrol_event'), [
+            'optional' => true,
+            'step' => 5,
+        ]);
+        $mform->addHelpButton('enrolenddate', 'registrationcloses', 'enrol_event');
+
+        $mform->addElement('text', 'maxplaces', get_string('maxplaces', 'enrol_event'), ['size' => '6']);
+        $mform->setType('maxplaces', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('maxplaces', 'maxplaces', 'enrol_event');
+
+        $mform->addElement('advcheckbox', 'waitlist', get_string('waitlist', 'enrol_event'));
+        $mform->addHelpButton('waitlist', 'waitlist', 'enrol_event');
+
+        $mform->addElement('header', 'privacyhdr', get_string('privacy', 'enrol_event'));
+        $mform->addElement(
+            'editor',
+            'privacynotice_editor',
+            get_string('privacynotice', 'enrol_event'),
+            null,
+            self::get_editor_options($context)
+        );
+        $mform->setType('privacynotice_editor', PARAM_RAW);
+        $mform->addHelpButton('privacynotice_editor', 'privacynotice', 'enrol_event');
+
+        $mform->addElement('header', 'emailhdr', get_string('confirmationemail', 'enrol_event'));
+        $mform->addElement('text', 'emailsubject', get_string('emailsubject', 'enrol_event'), [
+            'size' => '60',
+            'maxlength' => '255',
+        ]);
+        $mform->setType('emailsubject', PARAM_TEXT);
+        $mform->addHelpButton('emailsubject', 'emailsubject', 'enrol_event');
+        $mform->addElement(
+            'editor',
+            'emailbody_editor',
+            get_string('emailbody', 'enrol_event'),
+            null,
+            self::get_editor_options($context, false)
+        );
+        $mform->setType('emailbody_editor', PARAM_RAW);
+        $mform->addHelpButton('emailbody_editor', 'emailbody', 'enrol_event');
+
+        $mform->addElement('header', 'remindershdr', get_string('remindersandcalendar', 'enrol_event'));
+        $mform->addElement('text', 'reminderhours', get_string('reminderhours', 'enrol_event'), ['size' => '6']);
+        $mform->setType('reminderhours', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('reminderhours', 'reminderhours', 'enrol_event');
+
+        $mform->addElement('advcheckbox', 'sitecalendar', get_string('sitecalendar', 'enrol_event'));
+        $mform->addHelpButton('sitecalendar', 'sitecalendar', 'enrol_event');
     }
 
     /**
@@ -201,7 +558,439 @@ class enrol_event_plugin extends enrol_plugin {
      * @return array element name => error
      */
     public function edit_instance_validation($data, $files, $instance, $context) {
-        return [];
+        $values = $data;
+        $values['emailbody'] = $data['emailbody_editor']['text'] ?? ($data['emailbody'] ?? '');
+        $enrolid = (int) ($instance->id ?? 0);
+        $stored = $enrolid ? $this->get_event_record($enrolid) : null;
+
+        $errors = [];
+        foreach ($this->check_values($values, $enrolid, $stored->timezone ?? null) as $element => [$identifier, $a]) {
+            $errors[$element] = get_string($identifier, 'enrol_event', $a);
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Adds a new instance. Only one instance per course is allowed.
+     *
+     * The event times are absolute timestamps. The form converts the times typed in the event
+     * timezone before they reach this method, see {@see self::get_form_timezone()}.
+     *
+     * @param stdClass $course
+     * @param array|null $fields instance fields, core enrol columns plus the enrol_event settings
+     * @return int id of the new enrol instance
+     * @throws moodle_exception when the course has an instance already or a field is not valid
+     */
+    public function add_instance($course, ?array $fields = null) {
+        global $DB;
+
+        if ($DB->record_exists('enrol', ['courseid' => $course->id, 'enrol' => $this->get_name()])) {
+            throw new moodle_exception('oneinstancepercourse', 'enrol_event');
+        }
+
+        $data = $this->normalise_data((object) (array) $fields);
+        if (empty($data->timestart) || empty($data->timeend)) {
+            throw new moodle_exception('errormissingtimes', 'enrol_event');
+        }
+        $this->assert_valid($this->collect_values($data, []), 0, null);
+
+        $corefields = array_intersect_key(
+            (array) $data,
+            array_flip(['name', 'status', 'roleid', 'enrolstartdate', 'enrolenddate'])
+        );
+        if (!isset($corefields['roleid'])) {
+            $corefields['roleid'] = (int) $this->get_config('roleid', 0);
+        }
+
+        $transaction = $DB->start_delegated_transaction();
+        $enrolid = parent::add_instance($course, $corefields);
+        $this->save_event($enrolid, (int) $course->id, $data, null);
+        $transaction->allow_commit();
+
+        return $enrolid;
+    }
+
+    /**
+     * Updates an instance.
+     *
+     * @param stdClass $instance enrol instance
+     * @param stdClass $data modified instance fields
+     * @return bool
+     * @throws moodle_exception when a field is not valid
+     */
+    public function update_instance($instance, $data) {
+        global $DB;
+
+        $existing = $this->get_event_record($instance->id);
+        $data = $this->normalise_data(clone $data);
+
+        $base = [
+            'name' => $instance->name ?? '',
+            'enrolstartdate' => $instance->enrolstartdate ?? 0,
+            'enrolenddate' => $instance->enrolenddate ?? 0,
+        ];
+        foreach (self::FIELDS as $field) {
+            if ($existing && isset($existing->$field)) {
+                $base[$field] = $existing->$field;
+            }
+        }
+        $this->assert_valid($this->collect_values($data, $base), $existing ? (int) $instance->id : 0, $existing->timezone ?? null);
+
+        $transaction = $DB->start_delegated_transaction();
+        $result = parent::update_instance($instance, $data);
+        $this->save_event((int) $instance->id, (int) $instance->courseid, $data, $existing);
+        $transaction->allow_commit();
+
+        return $result;
+    }
+
+    /**
+     * Deletes an instance with its settings, files, questions and registrations.
+     *
+     * The parent runs first so core fires its hook and unenrols the users. The database work is
+     * atomic. The files go last, because their deletion cannot be rolled back.
+     *
+     * @param stdClass $instance enrol instance
+     * @return void
+     */
+    public function delete_instance($instance) {
+        global $DB;
+
+        $context = context_course::instance($instance->courseid, IGNORE_MISSING);
+
+        $transaction = $DB->start_delegated_transaction();
+        parent::delete_instance($instance);
+        cleanup::delete_instance_records((int) $instance->id);
+        $transaction->allow_commit();
+
+        if ($context) {
+            cleanup::delete_instance_files((int) $context->id, (int) $instance->id);
+        }
+    }
+
+    /**
+     * Returns the timezone the date selectors of the instance form work in.
+     *
+     * The selector converts the typed wall clock time when the form is built, so the timezone has
+     * to be known then: the submitted one, else the stored one, else the user timezone (99).
+     *
+     * @param stdClass $instance instance, with the event settings loaded when it exists
+     * @return string
+     */
+    private static function get_form_timezone(stdClass $instance): string {
+        $zones = core_date::get_list_of_timezones(null, true);
+        $submitted = optional_param('timezone', null, PARAM_RAW);
+        if ($submitted !== null && array_key_exists($submitted, $zones)) {
+            return (string) $submitted;
+        }
+        $stored = (string) ($instance->timezone ?? '99');
+        return array_key_exists($stored, $zones) ? $stored : '99';
+    }
+
+    /**
+     * Turns the "editor's timezone" option into a real timezone identifier.
+     *
+     * An empty value or 99 is replaced by the timezone of the current user, so the stored zone
+     * never depends on who reads it later. A named zone is kept as it is.
+     *
+     * @param string|null $timezone
+     * @return string
+     */
+    private static function resolve_timezone(?string $timezone): string {
+        $timezone = trim((string) $timezone);
+        if ($timezone === '' || $timezone === '99') {
+            return core_date::get_user_timezone();
+        }
+        return $timezone;
+    }
+
+    /**
+     * Builds an error entry.
+     *
+     * @param string $identifier string identifier in enrol_event
+     * @param mixed $a string parameter
+     * @return array
+     */
+    private static function error(string $identifier, $a = null): array {
+        return [$identifier, $a];
+    }
+
+    /**
+     * Checks the settings of an instance. Shared by the form validation and the programmatic methods.
+     *
+     * @param array $values name, enrolstartdate, enrolenddate and the enrol_event settings, in effect after the change
+     * @param int $enrolid enrol instance that owns the slug, 0 when new
+     * @param string|null $storedtimezone timezone already saved, accepted even if it is no longer a known one
+     * @return array element name => [string identifier, string parameter]
+     */
+    private function check_values(array $values, int $enrolid, ?string $storedtimezone): array {
+        $errors = [];
+
+        $timestart = (int) ($values['timestart'] ?? 0);
+        $timeend = (int) ($values['timeend'] ?? 0);
+        $opens = (int) ($values['enrolstartdate'] ?? 0);
+        $closes = (int) ($values['enrolenddate'] ?? 0);
+
+        if ($timestart || $timeend) {
+            if ($timeend <= $timestart) {
+                $errors['timeend'] = self::error('errorendbeforestart');
+            }
+            if ($opens && $closes && $closes <= $opens) {
+                $errors['enrolenddate'] = self::error('errorclosebeforeopen');
+            } else if ($opens && $timeend && $opens >= $timeend) {
+                $errors['enrolstartdate'] = self::error('erroropenafterend');
+            }
+            if ($closes && $timeend && $closes > $timeend && !isset($errors['enrolenddate'])) {
+                $errors['enrolenddate'] = self::error('errorcloseafterend');
+            }
+        }
+
+        if (isset($values['timezone'])) {
+            $timezone = (string) $values['timezone'];
+            if (!array_key_exists($timezone, core_date::get_list_of_timezones(null, true)) && $timezone !== $storedtimezone) {
+                $errors['timezone'] = self::error('errorinvalidtimezone');
+            }
+        }
+
+        $modality = filter_var($values['modality'] ?? self::MODALITY_ONLINE, FILTER_VALIDATE_INT);
+        if (!in_array($modality, [self::MODALITY_ONLINE, self::MODALITY_ONSITE, self::MODALITY_HYBRID], true)) {
+            $errors['modality'] = self::error('errorinvalidmodality');
+        }
+
+        // The hidden field of the other modality is ignored: hideIf works in the browser only.
+        $meetingurl = trim((string) ($values['meetingurl'] ?? ''));
+        if ($meetingurl !== '' && $modality !== self::MODALITY_ONSITE) {
+            if (core_text::strlen($meetingurl) > self::LENGTHS['meetingurl']) {
+                $errors['meetingurl'] = self::error('errortoolong', self::LENGTHS['meetingurl']);
+            } else if (!preg_match('~^https?://~i', $meetingurl) || clean_param($meetingurl, PARAM_URL) !== $meetingurl) {
+                $errors['meetingurl'] = self::error('errorinvalidurl');
+            }
+        }
+        if ($modality === self::MODALITY_ONLINE) {
+            unset($values['location']);
+        }
+        foreach (['name', 'location', 'summary', 'emailsubject'] as $field) {
+            if (core_text::strlen((string) ($values[$field] ?? '')) > self::LENGTHS[$field]) {
+                $errors[$field] = self::error('errortoolong', self::LENGTHS[$field]);
+            }
+        }
+
+        $slug = trim((string) ($values['slug'] ?? ''));
+        if ($slug !== '') {
+            if (!self::is_valid_slug($slug)) {
+                $errors['slug'] = self::error('invalidslug');
+            } else if ($this->slug_in_use($slug, $enrolid)) {
+                $errors['slug'] = self::error('slugtaken');
+            }
+        }
+
+        if (isset($values['maxplaces']) && !self::is_whole_between($values['maxplaces'], 0, self::MAXPLACES)) {
+            $errors['maxplaces'] = self::error('errorinvalidplaces', self::MAXPLACES);
+        }
+        if (!self::is_whole_between($values['reminderhours'] ?? 0, 0, self::MAXREMINDERHOURS)) {
+            $errors['reminderhours'] = self::error('errorinvalidreminderhours');
+        }
+
+        $texts = ['emailsubject' => $values['emailsubject'] ?? '', 'emailbody_editor' => $values['emailbody'] ?? ''];
+        foreach ($texts as $element => $text) {
+            $unknown = self::find_unknown_placeholders((string) $text);
+            if ($unknown === null) {
+                $errors[$element] = self::error('errorplaceholdersyntax');
+            } else if ($unknown) {
+                $errors[$element] = self::error('errorunknownplaceholder', implode(', ', $unknown));
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Checks that a value is a whole number in a range.
+     *
+     * @param mixed $value
+     * @param int $min
+     * @param int $max
+     * @return bool
+     */
+    private static function is_whole_between($value, int $min, int $max): bool {
+        $options = ['options' => ['min_range' => $min, 'max_range' => $max]];
+        return !is_bool($value) && !is_array($value) && filter_var($value, FILTER_VALIDATE_INT, $options) !== false;
+    }
+
+    /**
+     * Throws for the first invalid setting.
+     *
+     * @param array $values see {@see self::check_values()}
+     * @param int $enrolid
+     * @param string|null $storedtimezone
+     * @return void
+     */
+    private function assert_valid(array $values, int $enrolid, ?string $storedtimezone): void {
+        $errors = $this->check_values($values, $enrolid, $storedtimezone);
+        if ($errors) {
+            [$identifier, $a] = reset($errors);
+            throw new moodle_exception($identifier, 'enrol_event', '', $a);
+        }
+    }
+
+    /**
+     * Trims the text settings and turns empty optional ones into null.
+     *
+     * @param stdClass $data instance data, changed in place
+     * @return stdClass
+     */
+    private function normalise_data(stdClass $data): stdClass {
+        foreach (['name', 'slug', 'location', 'meetingurl', 'summary', 'emailsubject', 'timezone'] as $field) {
+            if (property_exists($data, $field) && is_string($data->$field)) {
+                $data->$field = trim($data->$field);
+            }
+        }
+        foreach (['slug', 'location', 'meetingurl', 'summary'] as $field) {
+            if (property_exists($data, $field) && $data->$field === '') {
+                $data->$field = null;
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Overlays the settings present in the data on the current values.
+     *
+     * @param stdClass $data
+     * @param array $base current values
+     * @return array
+     */
+    private function collect_values(stdClass $data, array $base): array {
+        $values = $base;
+        foreach (array_merge(self::FIELDS, ['name', 'enrolstartdate', 'enrolenddate']) as $field) {
+            if (property_exists($data, $field)) {
+                $values[$field] = $data->$field;
+            }
+        }
+        $editor = $data->emailbody_editor ?? null;
+        if (is_array($editor) && isset($editor['text'])) {
+            $values['emailbody'] = $editor['text'];
+        }
+        return $values;
+    }
+
+    /**
+     * Checks whether a slug belongs to an instance other than the given one.
+     *
+     * @param string $slug
+     * @param int $enrolid enrol instance that may own the slug
+     * @return bool
+     */
+    private function slug_in_use(string $slug, int $enrolid): bool {
+        global $DB;
+
+        return $DB->record_exists_select('enrol_event', 'slug = :slug AND enrolid <> :enrolid', [
+            'slug' => $slug,
+            'enrolid' => $enrolid,
+        ]);
+    }
+
+    /**
+     * Inserts or updates the enrol_event row and saves the editor and banner files.
+     *
+     * @param int $enrolid
+     * @param int $courseid
+     * @param stdClass $data
+     * @param stdClass|null $row existing row, null to insert
+     * @return stdClass the saved row
+     */
+    private function save_event(int $enrolid, int $courseid, stdClass $data, ?stdClass $row): stdClass {
+        global $DB, $USER;
+
+        $context = context_course::instance($courseid);
+        $data = clone $data;
+        $now = time();
+        $isnew = $row === null;
+
+        if ($isnew) {
+            $row = (object) [
+                'enrolid' => $enrolid,
+                'courseid' => $courseid,
+                'timestart' => 0,
+                'timeend' => 0,
+                'timezone' => '99',
+                'modality' => self::MODALITY_ONLINE,
+                'descriptionformat' => FORMAT_HTML,
+                'visibility' => self::VISIBILITY_PUBLIC,
+                'maxplaces' => 0,
+                'waitlist' => 0,
+                'privacynoticeformat' => FORMAT_HTML,
+                'emailbodyformat' => FORMAT_HTML,
+                'timecreated' => $now,
+            ];
+        }
+
+        foreach (self::EDITORS as $field => $files) {
+            if (isset($data->{$field . '_editor'})) {
+                $data = file_postupdate_standard_editor(
+                    $data,
+                    $field,
+                    self::get_editor_options($context, $files),
+                    $context,
+                    'enrol_event',
+                    $field,
+                    $enrolid
+                );
+            }
+        }
+        if (isset($data->banner_filemanager)) {
+            file_postupdate_standard_filemanager(
+                $data,
+                'banner',
+                self::get_banner_options($context),
+                $context,
+                'enrol_event',
+                'banner',
+                $enrolid
+            );
+        }
+
+        foreach (self::FIELDS as $field) {
+            if (property_exists($data, $field)) {
+                $row->$field = $data->$field;
+            }
+        }
+
+        $row->slug = isset($row->slug) && trim($row->slug) !== '' ? trim($row->slug) : null;
+        $row->timezone = self::resolve_timezone($row->timezone ?? null);
+        if (isset($row->description) && trim($row->description) === '') {
+            $row->description = null;
+        }
+        if ($isnew && !property_exists($data, 'sitecalendar')) {
+            $row->sitecalendar = (int) ($row->visibility == self::VISIBILITY_PUBLIC);
+        }
+        if ($isnew && !property_exists($data, 'reminderhours')) {
+            $row->reminderhours = (int) $this->get_config('reminderhours', 0);
+        }
+        $intfields = ['timestart', 'timeend', 'modality', 'visibility', 'maxplaces', 'waitlist', 'reminderhours', 'sitecalendar'];
+        foreach ($intfields as $field) {
+            $row->$field = (int) ($row->$field ?? 0);
+        }
+        $row->maxplaces = max(0, $row->maxplaces);
+
+        // The field of the other modality is cleared, so a stale value does not come back later.
+        if ($row->modality === self::MODALITY_ONSITE) {
+            $row->meetingurl = null;
+        } else if ($row->modality === self::MODALITY_ONLINE) {
+            $row->location = null;
+        }
+
+        $row->timemodified = $now;
+        $row->usermodified = $USER->id;
+
+        if ($isnew) {
+            $row->id = $DB->insert_record('enrol_event', $row);
+        } else {
+            $DB->update_record('enrol_event', $row);
+        }
+
+        return $row;
     }
 
     /**
@@ -222,4 +1011,45 @@ class enrol_event_plugin extends enrol_plugin {
         }
         return $roles;
     }
+}
+
+/**
+ * Serves the files of the landing page: banner, description and privacy notice.
+ *
+ * A file is served only when the landing page is visible to the requester.
+ *
+ * @param stdClass $course course
+ * @param stdClass|null $cm course module, always null here
+ * @param context $context
+ * @param string $filearea
+ * @param array $args remaining path: item id, optional folders and file name
+ * @param bool $forcedownload
+ * @param array $options
+ * @return bool false when the file cannot be served, else the function does not return
+ */
+function enrol_event_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    if ($context->contextlevel != CONTEXT_COURSE || !in_array($filearea, ['banner', 'description', 'privacynotice'], true)) {
+        return false;
+    }
+    if (count($args) < 2) {
+        return false;
+    }
+
+    $itemid = (int) array_shift($args);
+    $landing = landing_locator::find($itemid);
+    if (!$landing || (int) $landing->course->id !== (int) $context->instanceid) {
+        return false;
+    }
+    if (landing_access::check($landing) !== landing_access::ALLOW) {
+        return false;
+    }
+
+    $filename = array_pop($args);
+    $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+    $file = get_file_storage()->get_file($context->id, 'enrol_event', $filearea, $itemid, $filepath, $filename);
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+
+    send_stored_file($file, null, 0, $forcedownload, $options);
 }
