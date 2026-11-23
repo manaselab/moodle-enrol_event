@@ -29,27 +29,20 @@ Keywords MUST, MUST NOT, SHOULD, MAY follow RFC 2119.
 | Report UI | `core_reportbuilder` system reports (filters, search, download through dataformat) | `reportbuilder/` |
 | Calendar | `calendar_event::create()`, `component` supported; component events cannot be edited by hand. Non-module events always link to the course URL. | `calendar/lib.php:260,1834,1917`, `calendar/classes/external/event_exporter.php:82-87` |
 | Messages | `\core\message\message` supports `attachment` (stored_file) and `attachname` | `lib/classes/message/message.php:44-118` |
-| reCAPTCHA | `MoodleQuickForm_recaptcha` with `verify()`, used by `login/signup_form.php`; enabled when `recaptchapublickey` and `recaptchaprivatekey` are set | `lib/form/recaptcha.php:41,89`, `lib/authlib.php:1103` |
 | Rate limiting | No generic core rate limiter. Only login lockout (`login_attempt_failed()`). | `lib/authlib.php:903-1086` |
-| Email rules | `validate_email()`, `email_is_not_allowed()`, `$CFG->allowaccountssameemail` | `lib/authlib.php:1188-1210`, `lib/moodlelib.php:6312` |
-| Anonymous page pattern | `course/info.php`: no `require_login()` unless `$CFG->forcelogin`, `$PAGE->set_course()`, visibility check | `course/info.php:46-62` |
+| Public page pattern | `course/info.php`: no `require_login()` unless `$CFG->forcelogin`, `$PAGE->set_course()`, visibility check | `course/info.php:46-62` |
 | Cookie-less output | `define('NO_MOODLE_COOKIES', true)` in `calendar/export_execute.php` | `calendar/export_execute.php:25` |
 | Course index | `$PAGE->set_show_course_index(false)` hides it; it is also hidden when the user cannot access the course | `course/lib.php:2840-2856` |
 
-### Accounts, confirmation and passwords
+### Login, signup and return URL
 
-- `auth_email::user_signup_with_confirmation()` hashes a plain password, calls `user_create_user()`, fires `user_created`, then `send_confirmation_email()` with `user.secret` (`auth/email/auth.php:104-140`, `lib/moodlelib.php:6196`).
-- `signup_setup_new_user()` sets `confirmed = 0`, `lang = current_language()`, `secret`, `auth = $CFG->registerauth` (`lib/authlib.php:1257`).
-- Password set by token: `core_login_generate_password_reset($user)` creates a `user_password_resets` row (`login/lib.php:321`). `/login/forgot_password.php?token=...` runs `core_login_process_password_set()`, which applies the site password policy, logs the user in with `complete_user_login()` and redirects to `$SESSION->wantsurl` (`login/lib.php:224-315`). The token lives `$CFG->pwresettime` (default 1800 s).
-- `setnew_password_and_mail()` and the `create_password` preference send a plain-text password. The plugin MUST NOT use them.
+- `require_login()` stores the current URL in `$SESSION->wantsurl` and redirects visitors and, when `$autologinguest` is false, guests to the login page (`lib/moodlelib.php:2258`).
+- `login/index.php` also accepts a `wantsurl` parameter (`login/index.php:43-45`) and redirects there after a successful login (`:63-68`).
+- The login page shows the "Create new account" link when self-registration is enabled (`$CFG->registerauth`). The plugin does not change it.
+- Self-signup through `auth_email` saves `wantsurl` as the user preference `auth_email_wantsurl` (`auth/email/auth.php:122-124`). `login/confirm.php` restores it after the email is confirmed (`login/confirm.php:55-118`). A new user therefore lands back on the landing page.
+- Site policies: `require_login()` sends a logged-in user with `policyagreed = 0` to the policy page before any other page (`lib/moodlelib.php:2452-2465`). With `tool_policy`, acceptance happens in core. The plugin does nothing for policies.
 
-### tool_policy
-
-- `api::accept_policies()` requires a logged-in user with `tool/policy:accept` (`admin/tool/policy/classes/api.php:786-958`). It cannot run for an anonymous visitor.
-- `api::create_acceptances_user_created()` observes `\core\event\user_created` (`db/events.php:29-30`). If the new user row has `policyagreed = 1` and `$CFG->sitepolicyhandler === 'tool_policy'`, it inserts acceptances for every current compulsory version of audience "logged in", then calls `update_policyagreed()` (`api.php:1071-1115`).
-- `update_policyagreed()` sets `policyagreed = 0` again if any current optional policy has no answer (`api.php:1020-1027`). Optional policies therefore still prompt on first login.
-- Policy documents are viewable without login at `/admin/tool/policy/view.php?versionid=X` (`NO_SITEPOLICY_CHECK`, `view.php:36`).
-- Not checked: the live site's `auth`, `registerauth`, `sitepolicyhandler` and whether the 2 policies are compulsory. Run `php admin/cli/cfg.php --name=<setting>` on the target site before phase 6.
+Not applicable any more: account creation, password set by token, `tool_policy` acceptance at account creation, reCAPTCHA and email allow/deny checks. The plugin never handles an address without an account.
 
 ### theme_manaselab
 
@@ -81,24 +74,25 @@ How the landing page plugs into the theme:
 
 In scope:
 
-- One `enrol_event` instance per course (see decision 4).
+- One `enrol_event` instance per course (decision 4).
 - Instance settings listed in the requirements, except profile field mapping.
 - Question management page (6 types: short text, long text, radio, dropdown, checkboxes, country).
 - Public or logged-in-only landing page, `.ics` download, Google and Outlook web links.
-- Registration for anonymous, existing-account and logged-in users, with email verification.
-- Account creation with policy acceptance and set-password through core.
-- Capacity, waiting list, automatic promotion, cancellation by token, self-unenrol and manager.
+- Registration by authenticated users only. Visitors who click Register go through the core login (and core signup, when the site allows it) and come back to the page.
+- Capacity, waiting list, automatic promotion, cancellation (always after login and an explicit confirmation), from the landing page, from the emailed link and by a manager.
 - Registrations report with filters, search, CSV/Excel export, manual actions (promote, cancel, resend confirmation, mark attended).
-- Course calendar event sync, Message API notifications, reminder task, purge task.
+- Course calendar event sync, Message API notifications, reminder task.
 - Privacy API, backup/restore, events, PHPUnit, Behat.
 
 Out of scope for v1:
 
+- Registration without an account (decision 7).
+- Account creation, email verification or password handling by the plugin. Core login and signup own them.
 - Profile fields `university` and `communityrole`: not asked, not mapped (user decision).
 - Mapping a question to a profile field. It needs per-type validation against `user_info_field` menus and locking rules. It is not trivial, so it moves to v2. The question table leaves room for a `profilefield` column added by `upgrade.php`.
 - Payments, multiple sessions per event, recurring events, group assignment, external webinar APIs (Teams, Zoom).
 - Integration with `mod_attendance`. v1 has a simple "attended" flag (decision 5).
-- A friendly route through the core router. v1 supports `view.php?e=<slug>`; the router route is phase 14, optional.
+- A friendly route through the core router. v1 supports `view.php?e=<slug>`; the router route is phase 15, optional.
 - Theme SCSS for the landing page. It belongs in `theme_manaselab`, as a separate change.
 
 ## 3. Data model
@@ -168,44 +162,25 @@ Files, context course, itemid = `enrolid`: `banner` (filemanager, 1 image, falls
 
 Index: `enrolid, sortorder`.
 
-### `enrol_event_reg` (one row per person per instance)
+### `enrol_event_reg` (one row per user per instance)
 
 | Column | Type | Notes |
 |---|---|---|
 | id | int 10 | PK |
 | enrolid | int 10 | FK `enrol.id` |
-| userid | int 10 | 0 until the account exists or is matched |
-| email | char 100 | lowercased |
-| firstname, lastname | char 100 | |
-| lang | char 30 | page language at submit time |
-| status | int 2 | 0 pending, 1 registered, 2 waiting, 3 cancelled, 4 expired |
-| source | int 2 | 0 anonymous new, 1 anonymous existing, 2 logged in, 3 manager |
-| policyversions | char 255 | accepted `tool_policy` version ids, comma separated |
+| userid | int 10 | FK `user.id`, not null |
+| status | int 2 | 0 registered, 1 waiting, 2 cancelled |
+| source | int 2 | 0 self, 1 manager |
 | timeconsented | int 10 | consent checkbox time |
 | attended | int 1 | |
-| timecreated | int 10 | |
-| timeconfirmed | int 10 | email verified or logged-in submit; orders the waiting list |
+| timeregistered | int 10 | set at each submit; orders the waiting list |
 | timecancelled | int 10 | |
 | timereminded | int 10 | 0 until the reminder is sent |
-| timemodified | int 10 | |
+| timecreated, timemodified | int 10 | |
 
-Indexes: unique `enrolid, email`; `enrolid, status, timeconfirmed` (counting and promotion); `userid`; `status, timecreated` (purge).
+Indexes: unique `enrolid, userid`; `enrolid, status, timeregistered` (counting and promotion); `userid`.
 
-A person who cancels and registers again reuses the row. No IP address is stored.
-
-### `enrol_event_token`
-
-| Column | Type | Notes |
-|---|---|---|
-| id | int 10 | PK |
-| regid | int 10 | FK `enrol_event_reg.id` |
-| purpose | char 20 | `confirm`, `cancel` |
-| tokenhash | char 64 | SHA-256 hex of the raw token, unique |
-| timeexpires | int 10 | |
-| timeused | int 10 | 0 until used |
-| timecreated | int 10 | |
-
-Index: `regid, purpose`.
+Names, email and language come from the `user` record. The row stores no copy. A user who cancels and registers again reuses the row. No IP address is stored.
 
 ### `enrol_event_answer`
 
@@ -220,83 +195,64 @@ Unique: `regid, questionid`. Deleting a question deletes its answers after a con
 
 ### Caches (`db/caches.php`)
 
-- `ratelimit`: application cache, simple keys, TTL = window. Keys are `sha256(ip)` and `sha256(email)`.
+- `ratelimit`: application cache, simple keys, TTL = window. Keys are `u<userid>` and `sha256(ip)`.
 
 ## 4. Flows
 
 Shared rules for every submit:
 
-- The registration form is a `moodleform` posted to `view.php`. `sesskey` is checked (anonymous sessions have one).
-- Checks in order: instance enabled, course visible, registration window open, honeypot empty, rate limits, reCAPTCHA (anonymous only, when configured), field validation, `email_is_not_allowed()`, consent ticked.
-- Capacity is only checked when a seat is taken (confirmation), under a lock `\core\lock\lock_config::get_lock_factory('enrol_event')` keyed by `enrolid`. Pending rows hold no seat (decision 2).
-- Every email to an address without a verified account goes out through `email_to_user()`, as core does for `send_confirmation_email()`. Everything after that uses the Message API.
-- Emails are sent from an ad hoc task, so the new-email and existing-email paths take the same time on screen.
+- The registration form is a `moodleform` posted to `view.php`. The page calls `require_login()` before it builds or processes the form, so every submit has a real, non-guest user. `sesskey` is checked.
+- Checks in order: instance enabled, course visible, registration window open, rate limits, user not already enrolled by another method, field validation, consent ticked.
+- The seat is taken at submit, under a lock `\core\lock\lock_config::get_lock_factory('enrol_event')` keyed by `enrolid`.
+- All notifications use the Message API. There is no `email_to_user()` call and no ad hoc email task.
 
-### 4.1 Anonymous visitor, new email
+### 4.1 Visitor, not logged in
 
-1. Visitor opens `view.php?id=<enrolid>` (or `?e=<slug>`). Instance is public.
-2. Visitor fills first name, last name, email, questions, consent, policy checkboxes and reCAPTCHA.
-3. Server finds no account with that email.
-4. Server upserts `enrol_event_reg` (status pending, source 0) and its answers, stores accepted policy version ids, creates a `confirm` token (48 h), queues the verification email.
-5. Page shows "Check your email to confirm your registration". Same text as 4.2.
-6. Visitor clicks the link: `confirm.php?token=<raw>`. GET shows a "Confirm my registration" button. Nothing changes on GET, so link scanners in mail gateways cannot consume the token.
-7. POST with `sesskey`: token is valid, unused, not expired. Mark it used.
-8. Create the account: `auth = manual`, `confirmed = 1`, username = email if `core_user::clean_field()` keeps it intact, otherwise `<localpart><n>`; `lang = reg.lang`; `policyagreed = 1` when the stored ids cover every current compulsory version; no password (`AUTH_PASSWORD_NOT_CACHED`). `user_create_user($user, false, true)` fires `user_created`, so `tool_policy` writes the acceptances.
-9. Take the seat under the lock: enrol with the instance role (status registered) or put on the waiting list (status waiting).
-10. Send the confirmation (or waiting list) message with the `.ics` attached and a fresh `cancel` token link.
-11. Set `$SESSION->wantsurl` to the course (registered) or landing page (waiting). Call `core_login_generate_password_reset()` and redirect to `/login/forgot_password.php?token=...`. Core shows the set-password form, applies the password policy, logs the user in and redirects.
-12. If the visitor leaves before step 11 finishes, the confirmation email says "Use Forgotten password to set your password". No second email is sent.
+1. Visitor opens `view.php?id=<enrolid>` (or `?e=<slug>`). The instance is public, so the page renders without login.
+2. The side card shows the Register button. For a visitor (or the guest user) it is a link to `view.php?id=<enrolid>&register=1`.
+3. That request calls `require_login(null, false)`. Core stores the URL in `$SESSION->wantsurl` and redirects to the site login.
+4. The login page offers the "Create new account" link when self-registration is enabled. With `auth_email`, core keeps `wantsurl` through email confirmation.
+5. After login (and after accepting site policies, enforced by `require_login()`), core returns the user to `view.php?...&register=1`.
+6. Flow 4.2 continues from step 2. With `register=1`, the page scrolls to and focuses the form.
 
-### 4.2 Anonymous visitor, existing email
+### 4.2 Logged-in user
 
-1. Steps 1-2 of 4.1.
-2. Server finds one or more accounts with that email. Nothing is disclosed: the page shows the same "Check your email" text.
-3. Server upserts the pending row (source 1, userid = matched id, or 0 if several accounts share the email), stores answers, creates a `confirm` token, queues a different email: "Someone asked to register this address for <event>. Confirm here. If it was not you, ignore this email."
-4. Click: GET page with a button, POST with `sesskey`, token marked used.
-5. If `userid = 0` (shared email), the page asks the user to log in. After login, the confirm page matches `$USER->email` and links the row.
-6. Take the seat (4.1 step 9). Send the confirmation message.
-7. Page shows "You are registered" with a "Log in to open the space" button. The token does not create a session (decision 1).
+1. User opens the landing page.
+2. Name and email are shown read-only from the profile. The form asks only the questions and the consent checkbox.
+3. Submit: under the lock, create or reuse the row with source 0 and `timeregistered = now`, store answers, then take the seat (status registered, course enrolment with the instance role) or queue (4.3).
+4. Send the confirmation (or waiting list) message with the `.ics` attached and the cancel link (5.5). Fire `registration_created`.
+5. Redirect: registered goes to the course, waiting stays on the landing page with a notice.
+6. A user already enrolled in the course by another method sees "You already have access to this space" and no form.
+7. A registered or waiting user sees their status and a "Cancel my registration" button instead of the form.
 
-Answers given anonymously replace earlier answers only after confirmation. Before it, they live in the pending row.
+### 4.3 Full event, waiting list and promotion
 
-### 4.3 Logged-in user
-
-1. User opens the landing page. First name, last name and email are prefilled and read-only.
-2. Policy checkboxes are hidden (already accepted at login). Consent checkbox stays.
-3. No reCAPTCHA, no email verification.
-4. Submit: create or reuse the row with source 2, `timeconfirmed = now`, take the seat, send the confirmation message.
-5. A user already enrolled in the course by another method sees "You already have access to this space" and no form.
-6. The guest user is treated as anonymous.
-
-### 4.4 Full event, waiting list and promotion
-
-1. At seat time, `registered count >= maxplaces` and `maxplaces > 0`.
-2. Waiting list on: status waiting, no course enrolment, "waiting list" message with a cancel link.
-3. Waiting list off: the confirm step tells the user the event filled up and the row goes to cancelled. While full, the landing page shows the "Full" badge and disables the Register button.
-4. A seat frees up when a registration is cancelled (4.5), the user is unenrolled by any path (hook `before_user_enrolment_removed`), or a manager raises `maxplaces`.
-5. Under the lock, promote the oldest waiting row by `timeconfirmed`: enrol, status registered, event `registration_promoted`, "promoted" message with `.ics` and cancel link. Repeat while seats remain.
+1. At submit, `registered count >= maxplaces` and `maxplaces > 0`.
+2. Waiting list on: status waiting, no course enrolment, "waiting list" message with the cancel link.
+3. Waiting list off: no row is stored, the page shows "This event is full". While full, the landing page shows the "Full" badge and disables the Register button.
+4. A seat frees up when a registration is cancelled (4.4), the user is unenrolled by any path (hook `before_user_enrolment_removed`), or a manager raises `maxplaces`.
+5. Under the lock, promote the oldest waiting row by `timeregistered`: enrol, status registered, event `registration_promoted`, "promoted" message with `.ics` and the cancel link. Repeat while seats remain.
 6. A manager MAY promote by hand from the report, even above capacity, with a confirmation dialog.
 
-### 4.5 Cancel through the token
+### 4.4 Cancel
 
-1. Every confirmation, waiting and promotion message carries `cancel.php?token=<raw>`. The `cancel` token expires at `timeend`.
-2. GET shows the event and a "Cancel my registration" button. Nothing changes on GET.
-3. POST with `sesskey`: token valid. Under the lock, unenrol (registered) or drop from the list (waiting), status cancelled, `timecancelled`, mark token used.
-4. Event `registration_cancelled`, cancellation message, promotion (4.4 step 5).
-5. A logged-in registered user can also cancel from the landing page (`enrol/event:unenrolself`).
+Cancelling always requires login and an explicit confirmation. Three paths, one service method:
 
-### 4.6 Reminder task
+1. Landing page, logged in: "Cancel my registration" links to `cancel.php?id=<enrolid>`. Capability `enrol/event:unenrolself`.
+2. Emailed `{cancelurl}`: the same `cancel.php?id=<regid>` page. `cancel.php` calls `require_login()`. An anonymous user is sent to the login page and returned to the cancel page (`$SESSION->wantsurl`). The registration MUST belong to the current user, unless the user has `enrol/event:manage`.
+3. Manager from the report (`enrol/event:manage`).
+
+`cancel.php` shows the event and the question "Do you want to cancel your registration?" with Confirm and Keep buttons. GET never changes state, so mail gateway link scanners cannot cancel. Only a POST with `require_sesskey()` cancels.
+
+Then, under the lock: unenrol (registered) or drop from the list (waiting), status cancelled, `timecancelled`. Event `registration_cancelled`, cancellation message, promotion (4.3 step 5).
+
+### 4.5 Reminder task
 
 1. Scheduled task `send_reminders`, every 15 minutes.
 2. Select instances with `reminderhours > 0` and `timestart - reminderhours * 3600 <= now < timestart`.
 3. For each registered row with `timereminded = 0`: send the reminder message (meeting URL for online and hybrid), set `timereminded`.
 4. Waiting rows get no reminder.
 5. Idempotent: a second run sends nothing.
-
-### 4.7 Purge task
-
-1. Scheduled task `purge_pending`, daily.
-2. Pending rows whose `confirm` token expired more than `pendingretention` days ago (default 7) are deleted with their answers and tokens. Used and expired tokens older than 30 days are deleted.
 
 ## 5. Decisions
 
@@ -308,79 +264,69 @@ Why: the theme cards read the course summary and cut it at two lines (`README.md
 
 Alternative: course summary only. Less configuration, but couples the catalogue card to the landing page.
 
-### 5.2 Account creation
+### 5.2 Login required to register
 
-Decision: the plugin verifies the email itself (token) and creates the account only after the click, with `auth = manual` and `confirmed = 1`.
+Decision: the landing page is public; the register action calls `require_login(null, false)`. Account creation, email verification, passwords and site policies stay in core.
 
 Why:
-- The user asked for email confirmation before enrolling. This is the same contract as `auth_email`: no account and no seat until the address is proven.
-- `auth_email` needs `registerauth = email` and public self-registration. Turning it on also opens `/login/signup.php` to everyone, which the site may not want.
-- `auth_manual` cannot be disabled, so these users can always log in.
-- Creating the account after the click leaves no unconfirmed accounts and no blocked usernames from typos or abuse.
+- No unverified addresses, no accounts created by a plugin, no password flows to secure.
+- Core already returns the user to `wantsurl` after login and after `auth_email` confirmation (section 1).
+- `require_login()` enforces site policy acceptance, so the plugin has no policy code.
 
-Alternative: `auth_email::user_signup_with_confirmation()` with a custom confirmation URL. It needs a plain password at signup (`auth/email/auth.php:107-108`), which the form does not ask for, and creates the account before verification.
+Cost: a visitor without an account needs self-registration enabled on the site. If the site keeps signup off, only existing users can register (risk 9).
 
-### 5.3 Password setting
+### 5.3 Site policies
 
-Decision: after confirmation, redirect to core `/login/forgot_password.php?token=...` from `core_login_generate_password_reset()`. Core applies the password policy, stores the hash and logs the user in.
+Decision: no plugin code. Both policies are compulsory and accepted through the core login flow (decision 6). The form only shows the event's own privacy notice and the consent checkbox.
 
-Why: no plain-text password ever exists, and no password UI is duplicated. The 30-minute core token is fine because it is used right away.
+### 5.4 Abuse protection
 
-Rejected: `setnew_password_and_mail()` and `create_password` (plain-text password by email).
-
-### 5.4 Site policies
-
-Decision: when `sitepolicyhandler = tool_policy`, the form lists the current versions of audience "logged in" with links to `/admin/tool/policy/view.php?versionid=X` and one required checkbox per compulsory policy. The new user is created with `policyagreed = 1` only if the stored ids match the current compulsory versions. The `tool_policy` observer then writes the acceptances. When the handler is core `$CFG->sitepolicy`, one checkbox links to that URL.
-
-Limits: optional policies cannot be recorded without a session, so they prompt on first login. A version published between submit and confirmation also prompts on first login.
-
-### 5.5 Abuse protection
-
-- Honeypot: one text field (`website`) hidden by CSS, `aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`, plus a signed form timestamp; submits faster than 3 s are treated as bots. Bot submits get the normal "Check your email" page and nothing is stored.
-- Rate limits in the `ratelimit` cache: per IP hash 10 submits per 10 minutes, per email hash 3 verification emails per hour. Both are admin settings. Over the limit, the form shows a generic "Try again later" error.
-- reCAPTCHA: `recaptcha` form element for anonymous users when both keys are set and the plugin setting `userecaptcha` is on (default on). Validation through the element, as `login/signup_form.php` does. Google's script is the only external request, and only because the site configured it.
-- `email_is_not_allowed()` applies the site allow and deny lists.
+- Rate limit in the `ratelimit` cache: per user id 5 registration changes (submit or cancel) per 10 minutes, per IP hash 20 per 10 minutes. Both are admin settings. Over the limit, the form shows "Try again later". Why: a register/cancel loop sends a message every time and churns the waiting list.
+- No reCAPTCHA. Dropped: bots are stopped where accounts are made, and core signup has its own reCAPTCHA. A logged-in bot is an account problem, not an event form problem.
+- No honeypot. Dropped for the same reason: it only made sense on an anonymous form.
 
 Alternative: rate limits in a DB table. More reliable across a cluster with a file cache store. Switch if the site runs several web nodes without a shared cache.
 
-### 5.6 Tokens
+### 5.5 Cancel link
 
-- Raw token: 32 bytes from `random_bytes()`, base64url (43 chars). Only shown in the email.
-- Stored as SHA-256 hex. Lookup by hash. A database leak does not expose usable links.
-- Purpose-bound (`confirm`, `cancel`), one registration each.
-- Expiry: `confirm` 48 h (setting), `cancel` until `timeend`.
-- Single use: `UPDATE ... SET timeused = :now WHERE id = :id AND timeused = 0`, checked by affected rows.
-- Resending a confirmation creates new tokens and expires the old ones.
-- GET never changes state; actions are POST with `sesskey`.
+Decision: cancelling always requires login and an explicit confirmation. `{cancelurl}` in the messages points to `cancel.php?id=<regid>`. The page calls `require_login()`, checks that the registration belongs to the current user (or that the user has `enrol/event:manage`), shows "Do you want to cancel your registration?" and cancels only on POST with `require_sesskey()`.
 
-### 5.7 Slug
+Why:
+- No secret in the email: a forwarded or leaked message gives nobody the power to cancel.
+- Nothing to store, rotate or expire. No extra column or table.
+- Login and the site policies stay in core, as for registering.
+- GET never changes state, so link prefetchers are harmless.
+
+Cost: a user reading the email on a phone without a session logs in first. Accepted.
+
+### 5.6 Slug
 
 Decision: optional per-instance slug, unique site-wide, validated `[a-z0-9-]{3,100}`, suggested from the course short name. URL `view.php?e=<slug>`, which needs no web server change. `view.php?id=<enrolid>` always works.
 
 Later: a router route `/enrol_event/{slug}` (served as `/r.php/enrol_event/{slug}` until `routerconfigured` is on) that redirects to `view.php`. Not in v1 because the site may not have the router rewrite configured.
 
-### 5.8 Calendar sync
+### 5.7 Calendar sync
 
 - One course event per instance: `eventtype = course`, `component = enrol_event`, `courseid`, `timestart`, `timeduration = timeend - timestart`, name from the course name, description with the landing page link. Id kept in `calendareventid`.
 - Created or updated in `add_instance()` / `update_instance()`, deleted in `delete_instance()`, hidden when the instance is disabled.
 - Core links non-module events to the course page (`event_exporter.php:82-87`), so the landing link goes in the description.
 - Course events are only shown to people enrolled in the course. Visitors on the Home page will not see it. Optional site event: see decision 3.
 
-### 5.9 Public page and its security model
+### 5.8 Public page and its security model
 
-- `view.php` does not call `require_login()` when the instance is public and `$CFG->forcelogin` is off. With `forcelogin` on, or with visibility "logged-in users", it calls `require_login()` (no course) and refuses guests.
+- `view.php` does not call `require_login()` to render a public instance when `$CFG->forcelogin` is off. With `forcelogin` on, or with visibility "logged-in users", it calls `require_login()` (no course) and refuses guests. Registering always calls `require_login(null, false)`.
 - The page returns "not found" when the instance is disabled, the course is hidden, or the course does not exist, unless the user has `enrol/event:config`.
-- Anonymous users see: banner, course name, summary, description, dates in their browser timezone with the event timezone named, modality, on-site location, remaining places, status badge, Register button, `.ics` without meeting URL.
-- Only users with a registered row see the meeting URL: on the page when logged in, in the messages and in the `.ics` attachment.
+- Visitors see: banner, course name, summary, description, dates in their browser timezone with the event timezone named, modality, on-site location, remaining places, status badge, Register button, `.ics` without meeting URL.
+- Only users with a registered row see the meeting URL: on the page, in the messages and in the `.ics` attachment.
 - Nobody but `enrol/event:viewregistrations` sees the list of registrants.
 - `ics.php` uses `NO_MOODLE_COOKIES` for public instances and never includes the meeting URL.
 - `enrol_event_pluginfile()` serves `banner` and `description` files without login only for public, enabled instances in visible courses.
-- All admin text goes through `format_string()` / `format_text()` in the course context. Emails are rendered with `force_current_language()` set to the recipient language, so the multilang filter picks the right language.
+- All admin text goes through `format_string()` / `format_text()` in the course context. Messages are rendered with `force_current_language()` set to the recipient language, so the multilang filter picks the right language.
 - The `.ics` text is escaped per RFC 5545.
 
-### 5.10 Registrations report
+### 5.9 Registrations report
 
-Decision: a `core_reportbuilder` system report. It gives filters, search, paging and download in every dataformat, and one column per question can be added at runtime.
+Decision: a `core_reportbuilder` system report. It gives filters, search, paging and download in every dataformat, and one column per question can be added at runtime. Name and email columns join the `user` table.
 
 Alternative: `table_sql` with `\core\dataformat::download_data()`. Fewer dependencies, more code for filters.
 
@@ -396,15 +342,15 @@ Alternative: `table_sql` with `\core\dataformat::download_data()`. Fewer depende
 | `enrol/event:unenrol` | course | manager, editingteacher | |
 | `enrol/event:unenrolself` | course | student | |
 
-`manage` covers promote, cancel, resend, mark attended. Export requires `viewregistrations`.
+`manage` covers promote, cancel, resend, mark attended. Export requires `viewregistrations`. Cancelling needs login: own registration through `enrol/event:unenrolself`, any registration through `enrol/event:manage`.
 
 ### Events (`classes/event/`)
 
-`registration_created`, `registration_confirmed`, `registration_waitlisted`, `registration_promoted`, `registration_cancelled`. Context course, `objecttable = enrol_event_reg`, `relateduserid` when known, `other.enrolid`.
+`registration_created`, `registration_waitlisted`, `registration_promoted`, `registration_cancelled`. Context course, `objecttable = enrol_event_reg`, `relateduserid`, `other.enrolid`.
 
 ### Message providers (`db/messages.php`)
 
-`registration_confirmed`, `registration_waitlisted`, `registration_promoted`, `registration_cancelled`, `event_reminder`. Defaults: email and popup permitted and enabled. Verification emails (no account yet, or unverified address) are not message providers; they use `email_to_user()`.
+`registration_confirmed`, `registration_waitlisted`, `registration_promoted`, `registration_cancelled`, `event_reminder`. Defaults: email and popup permitted and enabled.
 
 The confirmation message uses the instance subject and body. Placeholders: `{firstname}`, `{eventname}`, `{eventdate}`, `{location}`, `{meetingurl}`, `{cancelurl}`. The other messages use language strings.
 
@@ -417,54 +363,50 @@ The confirmation message uses the instance subject and body. Placeholders: `{fir
 
 The core course welcome message is off for this plugin (`send_course_welcome_message_to_user` not used); the confirmation message replaces it.
 
-### Scheduled and ad hoc tasks (`db/tasks.php`)
+### Scheduled tasks (`db/tasks.php`)
 
 - `\enrol_event\task\send_reminders`: every 15 minutes.
-- `\enrol_event\task\purge_pending`: daily, 03:xx random minute.
-- `\enrol_event\task\send_registration_email`: ad hoc, verification emails.
 
 ### Privacy API
 
-- Metadata: `enrol_event_reg` (email, names, lang, status, consent time, policy ids, attended, times), `enrol_event_answer` (value), `enrol_event_token` (hash, times). Link `core_message` and `core_enrol`.
-- Contexts for user: course contexts with rows where `userid = :userid` or (`userid = 0` and `email = user.email`), so pending rows made before the account existed are found.
+- Metadata: `enrol_event_reg` (status, source, consent time, attended, times), `enrol_event_answer` (value). Link `core_message` and `core_enrol`.
+- Contexts for user: course contexts with rows where `userid = :userid`.
 - Export per course context: registration, answers with question labels.
-- Delete for user and for context: rows, answers, tokens. `core_userlist_provider` implemented.
-- Pending rows of people who never got an account cannot be found by user id. They are removed by `purge_pending` after the retention period, stated in the privacy notice default text.
+- Delete for user and for context: rows and answers. `core_userlist_provider` implemented.
 
 ### Backup and restore
 
 - `backup/moodle2/backup_enrol_event_plugin.class.php` and `restore_enrol_event_plugin.class.php`, like `enrol/lti/backup/moodle2/`.
 - Always: `enrol_event` row, questions, files (`banner`, `description`, `privacynotice`).
-- With user data: registrations and answers. Tokens are never backed up.
-- Restore: slug cleared if it collides, calendar events recreated, user ids mapped, rows of unmapped users dropped.
+- With user data: registrations and answers. - Restore: slug cleared if it collides, calendar events recreated, user ids mapped, rows of unmapped users dropped.
 
 ### Admin settings (`settings.php`)
 
-Default role, confirm token lifetime, pending retention days, rate limits, `userecaptcha`, default reminder hours.
+Default role, rate limits (per user, per IP), default reminder hours.
 
 ## 7. Testing plan
 
 PHPUnit (`tests/`), with a data generator (`tests/generator/lib.php`: `create_instance`, `create_question`, `create_registration`):
 
-- `registration_manager_test`: new email creates pending row and no user; confirm creates user with `auth = manual`, `confirmed = 1`, right lang, enrolment with instance role; existing email links the right user; shared email asks for login; logged-in path enrols at once; already-enrolled user is refused; disabled instance, closed window, disallowed email rejected.
-- `waitlist_test`: capacity reached goes to waiting; promotion order by `timeconfirmed`; raising `maxplaces` promotes several; core unenrol through the participants page promotes; waiting list off refuses the seat.
-- `token_test`: hash stored, raw never stored; expiry; single use under a second attempt; purpose mismatch rejected; resend invalidates old tokens.
-- `cancel_test`: cancel via token unenrols, sets status, fires event, sends message, promotes.
-- `policy_test`: with `tool_policy` handler and 2 compulsory policies, the new user has 2 acceptances and `policyagreed = 1`; with a stale version id, `policyagreed = 0`.
-- `ratelimit_test`, `honeypot_test`.
+- `registration_manager_test`: logged-in submit enrols with the instance role and stores answers; re-registering after cancel reuses the row; already-enrolled user is refused; guest user is refused; disabled instance, closed window, missing consent rejected.
+- `waitlist_test`: capacity reached goes to waiting; promotion order by `timeregistered`; raising `maxplaces` promotes several; core unenrol through the participants page promotes; waiting list off stores nothing and reports full.
+- `cancel_test`: cancel from the page, from the emailed link and by manager each unenrol, set status, fire the event, send the message, promote; cancel requires login; confirmation required (GET never cancels, only POST with sesskey); other users cannot cancel; manager with `enrol/event:manage` can; cancelling twice is refused.
+- `ratelimit_test`: per user and per IP limits.
 - `calendar_test`: create, update, disable, delete.
-- `task/send_reminders_test`, `task/purge_pending_test`.
-- `privacy/provider_test`: metadata, contexts (including email-matched pending rows), export, delete for user, delete for context, userlist.
+- `task/send_reminders_test`.
+- `privacy/provider_test`: metadata, contexts, export, delete for user, delete for context, userlist.
 - `backup_restore_test`: with and without user data, slug collision.
 - `ics_test`: RFC 5545 escaping, no meeting URL in the public file.
 - `message_test`: placeholders, language switching, attachment present.
 
-Behat (`tests/behat/`), with a step that generates a token for a given email so the test can follow the email link:
+Behat (`tests/behat/`):
 
-- Anonymous visitor registers with a new email, confirms, sets a password and lands in the space.
-- Anonymous visitor uses an existing email, sees the same message, confirms, logs in, has access.
-- Logged-in user sees prefilled fields and registers in one step.
-- Full event with waiting list: second user waits, first cancels through the link, second is enrolled.
+- Visitor opens a public landing page without login and sees the event details.
+- Visitor clicks Register, is sent to the login page, logs in and returns to the landing page with the form, then registers in one step.
+- Logged-in user sees read-only name and email and registers in one step.
+- Full event with waiting list: second user waits, first cancels through the emailed link (login, then confirmation), second is enrolled.
+- Cancel link opened while logged out redirects to login, returns to the confirmation page and cancels only after Confirm.
+- Another user opening a cancel link cannot cancel.
 - Logged-in-only instance redirects visitors to the login page.
 - Manager filters the report, exports CSV, promotes and marks attended.
 - Landing page and form pass `the page should meet accessibility standards` (`@accessibility`).
@@ -477,36 +419,36 @@ Each commit carries its tests and keeps phpcs clean.
 2. `feat: add instance form and settings storage` (edit_instance_form, files, enrol_event row, validation).
 3. `feat: add registration questions management`.
 4. `feat: add public landing page and ics export` (renderables, templates, styles.css, pluginfile, slug lookup).
-5. `feat: register logged-in users` (form, registration manager, seat lock, events).
-6. `feat: register anonymous users with email verification` (tokens, ad hoc email task, account creation, policies, set-password redirect).
-7. `feat: add abuse protection` (honeypot, rate limit cache, reCAPTCHA).
-8. `feat: add waiting list, promotion and cancellation` (cancel.php, hooks).
-9. `feat: add notifications and reminder task` (messages.php, templates, placeholders, `.ics` attachment, purge task).
-10. `feat: sync calendar events`.
-11. `feat: add registrations report and manual actions`.
-12. `feat: implement privacy provider`.
-13. `feat: support backup and restore`.
-14. `test: add behat registration scenarios`.
-15. `docs: add README, CHANGES and demo guide`.
-16. Optional: `feat: add friendly route for slugs`.
+5. `feat: register logged-in users` (form, login redirect with return URL, registration manager, seat lock, events).
+6. `feat: add registration rate limit`.
+7. `feat: add waiting list, promotion and cancellation` (cancel.php with login and confirmation, page cancel, hooks).
+8. `feat: add notifications and reminder task` (messages.php, placeholders, `.ics` attachment).
+9. `feat: sync calendar events`.
+10. `feat: add registrations report and manual actions`.
+11. `feat: implement privacy provider`.
+12. `feat: support backup and restore`.
+13. `test: add behat registration scenarios`.
+14. `docs: add README, CHANGES and demo guide`.
+15. Optional: `feat: add friendly route for slugs`.
 
 ## 9. Risks
 
-- Mail gateways that prefetch links. Mitigated by GET-confirm pages (5.6).
-- Seat races between two confirmations. Mitigated by the per-instance lock.
-- Optional policies and new policy versions still prompt at first login (5.4).
-- `$CFG->allowaccountssameemail` on: an email can match several accounts; the flow asks for login (4.2 step 5).
-- File-based MUC on several web nodes weakens rate limits (5.5).
-- `forcelogin` on makes every landing page require login (5.9).
-- Course events are invisible to non-enrolled visitors on the Home page (5.8).
-- reCAPTCHA loads a Google script; it only appears when the site already configured it.
+- Self-registration off on the site: visitors without an account cannot register. Check `registerauth` on the live site before phase 5.
+- Return after signup depends on core keeping `auth_email_wantsurl`; other signup plugins (OAuth2, custom auth) MAY drop it. Covered by Behat for login; signup is checked by hand.
+- Mail gateways that prefetch links. Harmless: GET never cancels (5.5).
+- Seat races between two submits. Mitigated by the per-instance lock.
+- File-based MUC on several web nodes weakens rate limits (5.4).
+- `forcelogin` on makes every landing page require login (5.8).
+- Course events are invisible to non-enrolled visitors on the Home page (5.7).
 - The theme's "CSS only for other plugins" rule means landing page polish depends on a separate theme change.
 
 ## 10. Decisions (resolved with the user)
 
-1. Existing account: the confirmation link only confirms and enrols. It never logs the user in. The user logs in normally afterwards.
-2. Seat timing: logged-in users take the seat at form submit. Anonymous users take it at email confirmation, because the address is not proven before that. A temporary hold for anonymous users is out of scope for v1.
+1. Existing account: nothing ever logs a user in except core login. (Originally about the confirmation link, now moot with decision 7.)
+2. Seat timing: the seat is taken at form submit. All registrants are logged in.
 3. Site calendar: per-instance option `sitecalendar`, default on for public instances. Events the user is enrolled in already show as course events.
 4. One `enrol_event` instance per space in v1.
 5. Attendance: a manual "attended" flag in the report in v1. Document how to combine it with activity completion.
-6. Site policies: both are compulsory, so the `policyagreed=1` path at account creation covers them. Check `sitepolicyhandler` and the audience on the live site before phase 6.
+6. Site policies: both are compulsory and handled by the core login flow. The plugin has no policy code.
+7. No anonymous registration. The landing page stays public when the instance is public; the Register action requires login. Visitors go to the site login with a return URL to the landing page (signup link available when self-registration is on) and register in one step after login.
+8. Cancellation always requires login and an explicit confirmation; no token links.
