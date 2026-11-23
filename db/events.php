@@ -33,4 +33,20 @@ $observers = [
         'eventname' => '\core\event\user_enrolment_deleted',
         'callback' => '\enrol_event\observer::user_enrolment_deleted',
     ],
+    [
+        'eventname' => '\enrol_event\event\registration_cancelled',
+        'callback' => '\enrol_event\observer::registration_cancelled',
+    ],
+    [
+        'eventname' => '\enrol_event\event\registration_created',
+        'callback' => '\enrol_event\observer::registration_created',
+    ],
+    [
+        'eventname' => '\enrol_event\event\registration_promoted',
+        'callback' => '\enrol_event\observer::registration_promoted',
+    ],
+    [
+        'eventname' => '\enrol_event\event\registration_waitlisted',
+        'callback' => '\enrol_event\observer::registration_waitlisted',
+    ],
 ];
