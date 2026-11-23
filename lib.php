@@ -197,6 +197,11 @@ class enrol_event_plugin extends enrol_plugin {
             $icon = new pix_icon('i/settings', get_string('managequestions', 'enrol_event'), 'core', ['class' => 'iconsmall']);
             $icons[] = $OUTPUT->action_icon($questionslink, $icon);
         }
+        if (has_capability('enrol/event:viewregistrations', $context)) {
+            $reportlink = new moodle_url('/enrol/event/registrations.php', ['enrolid' => $instance->id]);
+            $icon = new pix_icon('i/report', get_string('viewregistrations', 'enrol_event'), 'core', ['class' => 'iconsmall']);
+            $icons[] = $OUTPUT->action_icon($reportlink, $icon);
+        }
 
         return $icons;
     }
@@ -441,6 +446,15 @@ class enrol_event_plugin extends enrol_plugin {
                 get_string('questions', 'enrol_event'),
                 html_writer::link($questionsurl, get_string('managequestions', 'enrol_event'))
             );
+            if (has_capability('enrol/event:viewregistrations', $context)) {
+                $reporturl = new moodle_url('/enrol/event/registrations.php', ['enrolid' => $instance->id]);
+                $mform->addElement(
+                    'static',
+                    'viewregistrations',
+                    get_string('registrations', 'enrol_event'),
+                    html_writer::link($reporturl, get_string('viewregistrations', 'enrol_event'))
+                );
+            }
         }
 
         $mform->addElement('header', 'eventhdr', get_string('eventdetails', 'enrol_event'));

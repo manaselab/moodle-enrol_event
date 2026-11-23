@@ -38,6 +38,9 @@ class registration_manager {
     /** @var int Registration source: the user registered herself. */
     public const SOURCE_SELF = 0;
 
+    /** @var int Registration source: a manager added the user. */
+    public const SOURCE_MANAGER = 1;
+
     /** @var int Longest short text answer. */
     public const MAXTEXT = 255;
 
@@ -305,6 +308,50 @@ class registration_manager {
         self::trigger(registration_cancelled::class, $reg, $instance, $actorid);
         self::trigger_promoted($promoted, $instance, $actorid);
         return $reg;
+    }
+
+    /**
+     * Sets or clears the attended flag of a registered user, for managers.
+     *
+     * @param int $enrolid enrol instance id
+     * @param int $regid registration id
+     * @param bool $attended
+     * @param int|null $now current time
+     * @return stdClass the registration row
+     * @throws registration_exception when the registration is not found or is not registered
+     */
+    public static function set_attended(int $enrolid, int $regid, bool $attended, ?int $now = null): stdClass {
+        global $DB;
+
+        $reg = $DB->get_record('enrol_event_reg', ['id' => $regid, 'enrolid' => $enrolid]);
+        if (!$reg || (int) $reg->status !== event_status::REG_REGISTERED) {
+            throw new registration_exception('errornotregistered');
+        }
+        $reg->attended = (int) $attended;
+        $reg->timemodified = $now ?? time();
+        $DB->update_record('enrol_event_reg', $reg);
+        return $reg;
+    }
+
+    /**
+     * Sends the registration message again: the confirmation to a registered user, the waiting list
+     * message to a waiting one.
+     *
+     * @param int $enrolid enrol instance id
+     * @param int $regid registration id
+     * @return bool whether the message was handed to the Message API
+     * @throws registration_exception when the registration is not found or is cancelled
+     */
+    public static function resend_message(int $enrolid, int $regid): bool {
+        global $DB;
+
+        $reg = $DB->get_record('enrol_event_reg', ['id' => $regid, 'enrolid' => $enrolid]);
+        $status = $reg ? (int) $reg->status : event_status::REG_CANCELLED;
+        if ($status === event_status::REG_CANCELLED) {
+            throw new registration_exception('errornotregistered');
+        }
+        $name = $status === event_status::REG_WAITING ? notifier::WAITLISTED : notifier::CONFIRMED;
+        return notifier::send($name, $regid);
     }
 
     /**

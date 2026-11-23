@@ -562,9 +562,47 @@ final class lib_test extends \advanced_testcase {
         $this->assertDebuggingNotCalled();
     }
 
+    public function test_action_icons_link_to_the_registrations_report(): void {
+        global $PAGE;
+
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $instance = $this->generator()->create_instance(['courseid' => $course->id]);
+        $PAGE->set_url('/');
+        $plugin = enrol_get_plugin('event');
+        $report = 'enrol/event/registrations.php?enrolid=' . $instance->id;
+
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        $this->assertStringContainsString($report, implode('', $plugin->get_action_icons($instance)));
+
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'teacher'));
+        $icons = implode('', $plugin->get_action_icons($instance));
+        $this->assertStringContainsString($report, $icons);
+        $this->assertStringNotContainsString('questions.php', $icons);
+
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        $this->assertSame([], $plugin->get_action_icons($instance));
+    }
+
+    public function test_instance_form_links_to_the_registrations_report(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $instance = $this->generator()->create_instance(['courseid' => $course->id]);
+        $_POST = [];
+
+        $form = $this->build_instance_form($DB->get_record('enrol', ['id' => $instance->id], '*', MUST_EXIST));
+        $mform = (new \ReflectionProperty(\moodleform::class, '_form'))->getValue($form);
+
+        $html = $mform->getElement('viewregistrations')->toHtml();
+        $this->assertStringContainsString('registrations.php?enrolid=' . $instance->id, $html);
+    }
+
     public function test_every_string_used_by_the_plugin_exists(): void {
         $dir = \core_component::get_component_directory('enrol_event');
-        $files = [$dir . '/lib.php', $dir . '/settings.php', $dir . '/questions.php'];
+        $files = [$dir . '/lib.php', $dir . '/settings.php', $dir . '/questions.php', $dir . '/registrations.php'];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir . '/classes')) as $file) {
             if ($file->getExtension() === 'php') {
                 $files[] = $file->getPathname();
@@ -581,6 +619,7 @@ final class lib_test extends \advanced_testcase {
                 "/\[\s*'(error[a-z0-9_]+)'\s*,/",
                 // Identifiers kept in a map.
                 "/=>\s*'(questiontype[a-z0-9_]*)'/",
+                "/=>\s*'(confirm[a-z0-9_]*)'/",
                 // Identifiers chosen with a ternary or a null coalescing operator inside get_string().
                 "/get_string\([^;]*?\?\s*'([a-z0-9_]+)'\s*:\s*'[a-z0-9_]+'\s*,\s*'enrol_event'/",
                 "/get_string\([^;]*?\?\s*'[a-z0-9_]+'\s*:\s*'([a-z0-9_]+)'\s*,\s*'enrol_event'/",
