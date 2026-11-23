@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use enrol_event\local\calendar_sync;
 use enrol_event\local\cleanup;
 use enrol_event\local\landing_access;
 use enrol_event\local\landing_locator;
@@ -609,6 +610,8 @@ class enrol_event_plugin extends enrol_plugin {
         $this->save_event($enrolid, (int) $course->id, $data, null);
         $transaction->allow_commit();
 
+        calendar_sync::sync($enrolid);
+
         return $enrolid;
     }
 
@@ -643,10 +646,24 @@ class enrol_event_plugin extends enrol_plugin {
         $this->save_event((int) $instance->id, (int) $instance->courseid, $data, $existing);
         $transaction->allow_commit();
 
+        calendar_sync::sync((int) $instance->id);
+
         // More places, or an instance enabled again, may let waiting users in.
         waitlist_manager::promote_available((int) $instance->id);
 
         return $result;
+    }
+
+    /**
+     * Updates the status of an instance. A disabled instance has no calendar events.
+     *
+     * @param stdClass $instance enrol instance
+     * @param int $newstatus ENROL_INSTANCE_ENABLED or ENROL_INSTANCE_DISABLED
+     * @return void
+     */
+    public function update_status($instance, $newstatus) {
+        parent::update_status($instance, $newstatus);
+        calendar_sync::sync((int) $instance->id);
     }
 
     /**

@@ -38,6 +38,8 @@ class cleanup {
     public static function delete_instance_records(int $enrolid): void {
         global $DB;
 
+        calendar_sync::remove($enrolid);
+
         $transaction = $DB->start_delegated_transaction();
         $DB->delete_records_select(
             'enrol_event_answer',

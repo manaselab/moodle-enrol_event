@@ -35,6 +35,21 @@ class observer {
     }
 
     /**
+     * Refreshes the calendar events of a course, whose name or visibility may have changed.
+     *
+     * @param \core\event\course_updated $event
+     * @return void
+     */
+    public static function course_updated(\core\event\course_updated $event): void {
+        global $DB;
+
+        $enrolids = $DB->get_fieldset_select('enrol_event', 'enrolid', 'courseid = :courseid', ['courseid' => $event->objectid]);
+        foreach ($enrolids as $enrolid) {
+            local\calendar_sync::sync((int) $enrolid);
+        }
+    }
+
+    /**
      * Cancels the registration of a user unenrolled from an event instance by any other means, and promotes the next one.
      *
      * Cancelling through the plugin sets the status before it unenrols, so this finds nothing to do.

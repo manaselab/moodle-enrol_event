@@ -30,6 +30,10 @@ $observers = [
         'callback' => '\enrol_event\observer::course_deleted',
     ],
     [
+        'eventname' => '\core\event\course_updated',
+        'callback' => '\enrol_event\observer::course_updated',
+    ],
+    [
         'eventname' => '\core\event\user_enrolment_deleted',
         'callback' => '\enrol_event\observer::user_enrolment_deleted',
     ],
