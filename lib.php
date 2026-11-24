@@ -315,6 +315,32 @@ class enrol_event_plugin extends enrol_plugin {
     }
 
     /**
+     * Returns the friendly landing URL, /enrol_event/<slug>, of an instance that has a slug.
+     *
+     * The router builds it, so it is right with and without routerconfigured.
+     *
+     * @param int $enrolid
+     * @return moodle_url|null null without a slug, or when the router cannot build the URL
+     */
+    public function get_friendly_url(int $enrolid): ?moodle_url {
+        $record = $this->get_event_record($enrolid);
+        $slug = $record ? trim((string) $record->slug) : '';
+        if ($slug === '') {
+            return null;
+        }
+        try {
+            $url = \core\router\util::get_path_for_callable(
+                [\enrol_event\route\controller\landing::class, 'view'],
+                ['slug' => $slug]
+            );
+            return new moodle_url($url);
+        } catch (\Throwable $e) {
+            debugging('Could not build the friendly landing URL: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return null;
+        }
+    }
+
+    /**
      * Adds the read-only landing page URL with a copy button to the instance form.
      *
      * @param MoodleQuickForm $mform
@@ -324,7 +350,7 @@ class enrol_event_plugin extends enrol_plugin {
     private function add_landing_url_element(MoodleQuickForm $mform, int $enrolid): void {
         global $PAGE;
 
-        $url = $this->get_landing_url($enrolid);
+        $url = $this->get_friendly_url($enrolid) ?? $this->get_landing_url($enrolid);
         if (!$url) {
             return;
         }

@@ -22,6 +22,7 @@ First release (alpha). Requires Moodle 5.2 (branch 502). Supported: 5.2 only.
 - **Privacy API** - metadata, export and deletion of registrations and answers.
 - **Backup and restore** - settings, questions and files always. Registrations and answers with user data.
 - **Capabilities** - `enrol/event:config`, `enrol/event:manage`, `enrol/event:viewregistrations`, `enrol/event:unenrol`, `enrol/event:unenrolself`.
+- **Friendly landing URL** - `/r.php/enrol_event/<slug>` (`/enrol_event/<slug>` with `routerconfigured`) redirects to `view.php?e=<slug>`. The instance form shows it as the Landing page URL when there is a slug. `view.php?id=` and `?e=` are unchanged. Purge caches after installing so the router finds the route.
 - **Tests** - PHPUnit tests and Behat scenarios (`@enrol_event`).
 
 ### Security
