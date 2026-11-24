@@ -705,6 +705,57 @@ class enrol_event_plugin extends enrol_plugin {
     }
 
     /**
+     * Restores an instance from a backup.
+     *
+     * Only the core enrol row is created here, through the parent method: the guarded add_instance()
+     * would refuse the data and the settings are restored by the backup plugin. A course has at
+     * most one instance, so an existing one receives the restored enrolments and keeps its settings.
+     *
+     * @param restore_enrolments_structure_step $step
+     * @param stdClass $data
+     * @param stdClass $course
+     * @param int $oldid
+     * @return void
+     */
+    public function restore_instance(restore_enrolments_structure_step $step, stdClass $data, $course, $oldid) {
+        global $DB;
+
+        $existing = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => $this->get_name()], '*', IGNORE_MULTIPLE);
+        if ($existing) {
+            $step->set_mapping('enrol', $oldid, $existing->id);
+            return;
+        }
+        $step->set_mapping('enrol', $oldid, parent::add_instance($course, (array) $data));
+    }
+
+    /**
+     * Restores a user enrolment.
+     *
+     * @param restore_enrolments_structure_step $step
+     * @param stdClass $data
+     * @param stdClass $instance
+     * @param int $userid
+     * @param int $oldinstancestatus
+     * @return void
+     */
+    public function restore_user_enrolment(restore_enrolments_structure_step $step, $data, $instance, $userid, $oldinstancestatus) {
+        $this->enrol_user($instance, $userid, null, $data->timestart, $data->timeend, $data->status);
+    }
+
+    /**
+     * Restores a role assignment, the plugin does not own its roles.
+     *
+     * @param stdClass $instance
+     * @param int $roleid
+     * @param int $userid
+     * @param int $contextid
+     * @return void
+     */
+    public function restore_role_assignment($instance, $roleid, $userid, $contextid) {
+        role_assign($roleid, $userid, $contextid, '', 0);
+    }
+
+    /**
      * Returns the timezone the date selectors of the instance form work in.
      *
      * The selector converts the typed wall clock time when the form is built, so the timezone has
