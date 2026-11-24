@@ -1,0 +1,265 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'enrol_event', language 'tr'.
+ *
+ * @package    enrol_event
+ * @copyright  2026 Antoni Bertran
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aboutevent'] = 'Bu etkinlik hakkında';
+$string['addtocalendar'] = 'Takvime ekle';
+$string['alreadyenrolled'] = 'Bu alana zaten erişiminiz var.';
+$string['attended'] = 'Katıldı';
+$string['attendedmark'] = 'Katıldı olarak işaretle';
+$string['attendedunmark'] = 'Katıldı işaretini kaldır';
+$string['banner'] = 'Afiş görseli';
+$string['banner_help'] = 'Açılış sayfasının üst bölümünde gösterilen görsel. Boş bırakılırsa dersin genel bakış görseli kullanılır.';
+$string['cachedef_ratelimit'] = 'Kayıt girişimi sayaçları';
+$string['calendargoogle'] = 'Google Calendar';
+$string['calendarics'] = '.ics dosyasını indir';
+$string['calendaroutlook'] = 'Outlook on the web';
+$string['cancelconfirm'] = 'Kaydınızı iptal etmek istiyor musunuz?';
+$string['cancelconfirmbutton'] = 'İptali onayla';
+$string['cancelkeep'] = 'Kaydımı koru';
+$string['cancelregistration'] = 'Kaydımı iptal et';
+$string['cancelregistrationaction'] = 'Kaydı iptal et';
+$string['confirmationemail'] = 'Onay e-postası';
+$string['confirmattended'] = '{$a} katıldı olarak işaretlensin mi?';
+$string['confirmcancel'] = '{$a} kullanıcısının kaydı iptal edilsin mi? Bir yer boşalırsa bekleme listesindeki sıradaki kişi kayıtlı listesine alınır.';
+$string['confirmpromote'] = '{$a} kullanıcısı bekleme listesinden alınıp derse kaydedilsin mi? Etkinlik dolu olsa bile bu işlem yapılacaktır.';
+$string['confirmresend'] = 'Kayıt iletisi {$a} kullanıcısına yeniden gönderilsin mi?';
+$string['confirmunattended'] = '{$a} kullanıcısının katıldı işareti kaldırılsın mı?';
+$string['consent'] = 'Gizlilik bildirimini okudum ve verilerimin bu etkinlik kapsamında işlenmesini kabul ediyorum.';
+$string['copylandingurl'] = 'Kopyala';
+$string['defaultemailbody'] = '<p>Merhaba {firstname},</p><p>{eventname} etkinliği için kaydınız onaylandı.</p><p>Tarih: {eventdate}</p><p>Yer: {location}</p><p>Toplantı bağlantısı: {meetingurl}</p><p>Artık katılamayacaksanız kaydınızı buradan iptal edebilirsiniz: {cancelurl}</p>';
+$string['defaultemailsubject'] = 'Kayıt onaylandı: {eventname}';
+$string['defaultreminderhours'] = 'Varsayılan hatırlatma saati';
+$string['defaultreminderhours_desc'] = 'Hatırlatmanın etkinlik başlangıcından kaç saat önce gönderileceği. Sıfır değeri hatırlatmayı devre dışı bırakır.';
+$string['defaultrole'] = 'Varsayılan rol ataması';
+$string['defaultrole_desc'] = 'Kullanıcılar bir etkinliğe kaydolduğunda onlara atanan rol.';
+$string['description'] = 'Açıklama';
+$string['description_help'] = 'Açılış sayfasında gösterilen etkinliğin tam açıklaması. Boş bırakılırsa bunun yerine ders özeti gösterilir.';
+$string['emailbody'] = 'E-posta gövdesi';
+$string['emailbody_help'] = 'Onay iletisinin gövdesi. İzin verilen yer tutucular: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['emailsubject'] = 'E-posta konusu';
+$string['emailsubject_help'] = 'Onay iletisinin konusu. İzin verilen yer tutucular: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['entityregistration'] = 'Etkinlik kaydı';
+$string['erroralreadyenrolled'] = 'Bu alana zaten erişiminiz var.';
+$string['erroralreadyregistered'] = 'Bu etkinliğe zaten kayıtlısınız.';
+$string['errorcloseafterend'] = 'Kayıt, etkinlik bittikten sonra kapanmamalıdır.';
+$string['errorclosebeforeopen'] = 'Kayıt, açılışından sonra kapanmalıdır.';
+$string['errorconsentrequired'] = 'Kayıt olmak için gizlilik bildirimini kabul etmelisiniz.';
+$string['errorendbeforestart'] = 'Etkinlik, başlangıcından sonra bitmelidir.';
+$string['erroreventfull'] = 'Bu etkinlik dolu.';
+$string['erroreventpast'] = 'Bu etkinlik sona erdi.';
+$string['errorinvalidanswer'] = 'Geçerli bir yanıt seçin.';
+$string['errorinvalidmodality'] = 'Geçerli bir katılım biçimi seçin.';
+$string['errorinvalidplaces'] = 'Yer sayısı olarak 0 ile {$a} arasında bir tam sayı girin.';
+$string['errorinvalidreminderhours'] = '0 ile 9999 arasında bir tam saat sayısı girin.';
+$string['errorinvalidtimezone'] = 'Geçerli bir saat dilimi seçin.';
+$string['errorinvalidurl'] = 'http:// veya https:// ile başlayan geçerli bir URL girin.';
+$string['errorlockbusy'] = 'Kayıt sistemi şu anda meşgul. Lütfen biraz sonra yeniden deneyin.';
+$string['errorloginrequired'] = 'Kayıt olmak için oturum açmalısınız.';
+$string['errormissingtimes'] = 'Etkinliğin başlangıç ve bitiş zamanını girin.';
+$string['errornotavailable'] = 'Bu etkinlik kayda açık değil.';
+$string['errornotopenyet'] = 'Kayıt henüz açılmadı.';
+$string['errornotregistered'] = 'Bu etkinliğe kayıtlı değilsiniz.';
+$string['errornotwaiting'] = 'Bu kayıt bekleme listesinde değil.';
+$string['erroropenafterend'] = 'Kayıt, etkinlik bitmeden önce açılmalıdır.';
+$string['errorplaceholdersyntax'] = 'Süslü parantezler dengesiz. {firstname} gibi yer tutucuları kullanın veya parantezleri kaldırın.';
+$string['errorquestionduplicateoptions'] = 'Seçenekler birbirinden farklı olmalıdır.';
+$string['errorquestionlabel'] = 'Soru metnini girin.';
+$string['errorquestionnotfound'] = 'Soru mevcut değil.';
+$string['errorquestionoptions'] = 'Her satıra bir seçenek gelecek şekilde en az bir seçenek girin.';
+$string['errorquestionoptionslocked'] = 'Yanıtlanmış seçenekler kaldırılamaz veya yeniden adlandırılamaz. Eksik olanlar: {$a}';
+$string['errorquestiontype'] = 'Geçerli bir soru türü seçin.';
+$string['errorquestiontypelocked'] = 'Yanıtlanmış bir sorunun türü değiştirilemez.';
+$string['errorratelimit'] = 'Çok fazla kayıt girişimi yapıldı. Lütfen daha sonra yeniden deneyin.';
+$string['errorregistrationclosed'] = 'Kayıt kapalı.';
+$string['errorrequiredanswer'] = 'Bu soru zorunludur.';
+$string['errortoolong'] = 'En fazla {$a} karakter girin.';
+$string['errorunknownplaceholder'] = 'Bilinmeyen yer tutucular: {$a}';
+$string['event:config'] = 'Etkinlik kaydı örneklerini yapılandırma';
+$string['event:manage'] = 'Etkinlik kayıtlarını yönetme';
+$string['event:unenrol'] = 'Kullanıcıların etkinlik kaydını silme';
+$string['event:unenrolself'] = 'Kendi etkinlik kaydını iptal etme';
+$string['event:viewregistrations'] = 'Etkinlik kayıtlarını görüntüleme';
+$string['eventdetails'] = 'Etkinlik ayrıntıları';
+$string['eventregistrationcancelled'] = 'Etkinlik kaydı iptal edildi';
+$string['eventregistrationcancelleddesc'] = 'Kimliği \'{$a->userid}\' olan kullanıcı, kimliği \'{$a->relateduserid}\' olan kullanıcının, kimliği \'{$a->enrolid}\' olan kayıt örneğine ait etkinlik kaydını iptal etti.';
+$string['eventregistrationcreated'] = 'Etkinlik kaydı oluşturuldu';
+$string['eventregistrationcreateddesc'] = 'Kimliği \'{$a->userid}\' olan kullanıcı, kimliği \'{$a->relateduserid}\' olan kullanıcıyı, kimliği \'{$a->enrolid}\' olan kayıt örneğine ait etkinliğe kaydetti.';
+$string['eventregistrationpromoted'] = 'Etkinlik kaydı bekleme listesinden alındı';
+$string['eventregistrationpromoteddesc'] = 'Kimliği \'{$a->relateduserid}\' olan kullanıcı, kimliği \'{$a->enrolid}\' olan kayıt örneğine ait etkinlikte bekleme listesinden kayıtlı kullanıcılara alındı. İşlemi kimliği \'{$a->userid}\' olan kullanıcı gerçekleştirdi.';
+$string['eventregistrationwaitlisted'] = 'Etkinlik kaydı bekleme listesine eklendi';
+$string['eventregistrationwaitlisteddesc'] = 'Kimliği \'{$a->relateduserid}\' olan kullanıcı, kimliği \'{$a->enrolid}\' olan kayıt örneğine ait etkinliğin bekleme listesine katıldı.';
+$string['eventtimezone'] = 'Etkinlik saat dilimi';
+$string['eventtimezone_help'] = 'Etkinliğin saat dilimi. Etkinliğin başlangıç ve bitiş zamanı sizin kendi saat diliminiz ne olursa olsun bu saat diliminde girilir ve gösterilir; ziyaretçiler de etkinliği bu saat diliminde görür. Saatleri girmeden önce saat dilimini seçin. Varsayılan seçenekte saatler sizin kendi saat diliminizdedir ve bu saat dilimi etkinlikle birlikte kaydedilir; dolayısıyla profil saat diliminizi daha sonra değiştirseniz bile etkinlik kaymaz. Kaydın açılış ve kapanış tarihleri her zaman sizin kendi saat diliminizi kullanır.';
+$string['gotocourse'] = 'Derse git';
+$string['invalidslug'] = 'Kısa ad 3 ile 100 karakter arasında olmalıdır: küçük harfler, rakamlar ve kısa çizgiler.';
+$string['joinmeeting'] = 'Toplantıya katıl';
+$string['joinwaitlist'] = 'Bekleme listesine katıl';
+$string['landingnotfound'] = 'Bu etkinlik mevcut değil veya erişilebilir değil.';
+$string['landingurl'] = 'Açılış sayfası URL\'si';
+$string['landingurl_help'] = 'Bu etkinliğin herkese açık sayfasının adresi. Kişilerin kayıt olabilmesi için bu adresi paylaşın. Etkinliğin kısa adı varsa kısa ad, yoksa örnek kimliği kullanılır. Kısa adı değiştirdikten sonra bu adresi güncellemek için formu kaydedin.';
+$string['landingurlcopied'] = 'Açılış sayfası URL\'si panoya kopyalandı.';
+$string['location'] = 'Yer';
+$string['location_help'] = 'Yüz yüze etkinliğin adresi veya salonu. Multilang etiketlerine izin verilir.';
+$string['managequestions'] = 'Kayıt sorularını yönet';
+$string['maxplaces'] = 'Azami yer sayısı';
+$string['maxplaces_help'] = 'Mevcut yer sayısı. Sıfır, sınırsız anlamına gelir.';
+$string['meetinglink'] = 'Toplantı bağlantısı';
+$string['meetinglinkhidden'] = 'Toplantı bağlantısı kayıtlı kullanıcılara gösterilir.';
+$string['meetingurl'] = 'Çevrimiçi toplantı URL\'si';
+$string['meetingurl_help'] = 'Çevrimiçi toplantının bağlantısı. Yalnızca kayıtlı kullanıcılar görebilir.';
+$string['messagecancelledbody'] = '<p>Merhaba {firstname},</p><p>{eventname} etkinliği için kaydınız iptal edildi.</p><p>Yeniden kayıt olmak isterseniz etkinlik sayfasına gidin: {landingurl}</p>';
+$string['messagecancelledsubject'] = 'Kayıt iptal edildi: {eventname}';
+$string['messagenotsent'] = '{$a} kullanıcısına ileti gönderilemedi.';
+$string['messagepromotedbody'] = '<p>Merhaba {firstname},</p><p>Bir yer boşaldı ve artık {eventname} etkinliğine kayıtlısınız.</p><p>Tarih: {eventdate}</p><p>Yer: {location}</p><p>Toplantı bağlantısı: {meetingurl}</p><p>Artık katılamayacaksanız kaydınızı buradan iptal edebilirsiniz: {cancelurl}</p>';
+$string['messagepromotedsubject'] = 'Sizin için bir yer boşaldı: {eventname}';
+$string['messageprovider:event_reminder'] = 'Etkinlik hatırlatması';
+$string['messageprovider:registration_cancelled'] = 'Kayıt iptal edildi';
+$string['messageprovider:registration_confirmed'] = 'Kayıt onaylandı';
+$string['messageprovider:registration_promoted'] = 'Bekleme listesinden alındı';
+$string['messageprovider:registration_waitlisted'] = 'Bekleme listesine eklendi';
+$string['messagereminderbody'] = '<p>Merhaba {firstname},</p><p>{eventname} etkinliğinin yakında başlayacağını hatırlatırız.</p><p>Tarih: {eventdate}</p><p>Yer: {location}</p><p>Toplantı bağlantısı: {meetingurl}</p><p>Etkinlik sayfası: {landingurl}</p><p>Artık katılamayacaksanız kaydınızı buradan iptal edebilirsiniz: {cancelurl}</p>';
+$string['messageremindersubject'] = 'Hatırlatma: {eventname}';
+$string['messageresent'] = 'İleti {$a} kullanıcısına gönderildi.';
+$string['messagewaitlistedbody'] = '<p>Merhaba {firstname},</p><p>{eventname} etkinliği dolu ve bekleme listesindesiniz. Bir yer boşalırsa derse kaydedilecek ve bilgilendirileceksiniz.</p><p>Tarih: {eventdate}</p><p>Etkinlik sayfası: {landingurl}</p><p>Bekleme listesinden ayrılmak için kaydınızı buradan iptal edin: {cancelurl}</p>';
+$string['messagewaitlistedsubject'] = 'Bekleme listesindesiniz: {eventname}';
+$string['modality'] = 'Katılım biçimi';
+$string['modalityhybrid'] = 'Hibrit';
+$string['modalityonline'] = 'Çevrimiçi';
+$string['modalityonsite'] = 'Yüz yüze';
+$string['noquestions'] = 'Bu etkinlik için henüz kayıt sorusu yok.';
+$string['oneinstancepercourse'] = 'Bir dersin yalnızca bir etkinlik kaydı örneği olabilir.';
+$string['placesleft'] = '{$a->total} yerden {$a->left} yer kaldı';
+$string['pluginname'] = 'Etkinlik kaydı';
+$string['pluginname_desc'] = 'Etkinlik kaydı eklentisi, kullanıcıların herkese açık bir açılış sayfası üzerinden bir etkinliğe kaydolmasını sağlar. Kayıtlı kullanıcılar derse kaydedilir. İsteğe bağlı kontenjan ve bekleme listesi desteklenir.';
+$string['privacy'] = 'Veri koruma';
+$string['privacy:metadata:core_enrol'] = 'Kullanıcının derse kaydı, kayıt sistemi tarafından saklanır.';
+$string['privacy:metadata:core_message'] = 'Onay, iptal ve hatırlatma bildirimleri kullanıcıya ileti sistemi aracılığıyla gönderilir.';
+$string['privacy:metadata:enrol_event'] = 'Etkinlik kaydı örneklerinin ayarları.';
+$string['privacy:metadata:enrol_event:usermodified'] = 'Etkinlik ayarlarını en son değiştiren kullanıcının kimliği.';
+$string['privacy:metadata:enrol_event_answer'] = 'Bir kullanıcının bir etkinliğin kayıt sorularına verdiği yanıtlar.';
+$string['privacy:metadata:enrol_event_answer:value'] = 'Bir kayıt sorusuna verilen yanıt.';
+$string['privacy:metadata:enrol_event_reg'] = 'Kullanıcıların etkinliklere yaptığı kayıtlar.';
+$string['privacy:metadata:enrol_event_reg:attended'] = 'Kullanıcının etkinliğe katılıp katılmadığı.';
+$string['privacy:metadata:enrol_event_reg:source'] = 'Kullanıcının kendi başına mı kaydolduğu yoksa bir yönetici tarafından mı eklendiği.';
+$string['privacy:metadata:enrol_event_reg:status'] = 'Kullanıcının kayıtlı mı, bekleme listesinde mi yoksa iptal edilmiş mi olduğu.';
+$string['privacy:metadata:enrol_event_reg:timecancelled'] = 'Kaydın iptal edildiği zaman.';
+$string['privacy:metadata:enrol_event_reg:timeconsented'] = 'Kullanıcının veri koruma bildirimini kabul ettiği zaman.';
+$string['privacy:metadata:enrol_event_reg:timecreated'] = 'Kaydın oluşturulduğu zaman.';
+$string['privacy:metadata:enrol_event_reg:timemodified'] = 'Kaydın en son değiştirildiği zaman.';
+$string['privacy:metadata:enrol_event_reg:timeregistered'] = 'Kullanıcının kayıt formunu en son gönderdiği zaman.';
+$string['privacy:metadata:enrol_event_reg:timereminded'] = 'Hatırlatmanın kullanıcıya gönderildiği zaman.';
+$string['privacy:metadata:enrol_event_reg:userid'] = 'Kayıtlı kullanıcının kimliği.';
+$string['privacynotice'] = 'Veri koruma bildirimi';
+$string['privacynotice_help'] = 'Kayıt formunda onay kutusunun yanında gösterilen bildirim. Multilang etiketlerine izin verilir.';
+$string['promote'] = 'Bekleme listesinden al';
+$string['questionadd'] = 'Soru ekle';
+$string['questionadded'] = 'Soru eklendi.';
+$string['questioncolumn'] = '{$a}';
+$string['questiondeleteconfirm'] = '"{$a->label}" sorusu silinsin mi? Bu soruya verilmiş {$a->answers} yanıt da silinecektir. Bu işlem geri alınamaz.';
+$string['questiondeleted'] = 'Soru silindi.';
+$string['questionedit'] = 'Soruyu düzenle';
+$string['questionlabel'] = 'Soru';
+$string['questionlabel_help'] = 'Kayıt formunda kullanıcıya gösterilen metin, en fazla 255 karakter. Multilang etiketlerine izin verilir.';
+$string['questionmovedown'] = 'Aşağı taşı';
+$string['questionmoveup'] = 'Yukarı taşı';
+$string['questionoptions'] = 'Seçenekler';
+$string['questionoptions_help'] = 'Her satıra bir seçenek. Yalnızca seçenek düğmesi, açılır liste ve onay kutusu soruları için kullanılır, diğer türlerde yok sayılır.';
+$string['questionrequired'] = 'Zorunlu';
+$string['questions'] = 'Kayıt soruları';
+$string['questiontype'] = 'Soru türü';
+$string['questiontype_help'] = 'Kullanıcılar soruyu yanıtladıktan sonra tür değiştirilemez.';
+$string['questiontypecheckbox'] = 'Onay kutuları';
+$string['questiontypecountry'] = 'Ülke';
+$string['questiontyperadio'] = 'Seçenek düğmeleri';
+$string['questiontypeselect'] = 'Açılır liste';
+$string['questiontypetext'] = 'Kısa metin';
+$string['questiontypetextarea'] = 'Uzun metin';
+$string['questionupdated'] = 'Soru güncellendi.';
+$string['ratelimitip'] = 'IP adresi başına kayıt değişikliği';
+$string['ratelimitip_desc'] = '10 dakika içinde IP adresi başına izin verilen azami kayıt değişikliği sayısı (kaydolma veya iptal).';
+$string['ratelimituser'] = 'Kullanıcı başına kayıt değişikliği';
+$string['ratelimituser_desc'] = '10 dakika içinde kullanıcı başına izin verilen azami kayıt değişikliği sayısı (kaydolma veya iptal).';
+$string['register'] = 'Kayıt ol';
+$string['registerbutton'] = 'Kaydı tamamla';
+$string['registration'] = 'Kayıt';
+$string['registrationattendedupdated'] = '{$a} kullanıcısının katıldı işareti güncellendi.';
+$string['registrationcancelled'] = 'Kaydınız iptal edildi.';
+$string['registrationcancelledfor'] = '{$a} kullanıcısının kaydı iptal edildi.';
+$string['registrationcloses'] = 'Kayıt kapanışı';
+$string['registrationcloses_help'] = 'Kayıt olmak için son zaman. Etkinliğin bitişinden sonra olamaz. Devre dışı bırakılırsa kayıt, etkinlik bitene kadar açık kalır.';
+$string['registrationcomplete'] = 'Bu etkinliğe kayıtlısınız.';
+$string['registrationneedsaccount'] = 'Kayıt olmak için bir Moodle hesabı gereklidir. Site için kendi kendine kayıt devre dışı olduğundan yalnızca hesabı olan kişiler kayıt olabilir.';
+$string['registrationopens'] = 'Kayıt açılışı';
+$string['registrationopens_help'] = 'Kayıt olmak için ilk zaman. Devre dışı bırakılırsa kayıt, örnek etkinleştirilir etkinleştirilmez açılır.';
+$string['registrationpromoted'] = '{$a} kullanıcısı bekleme listesinden alındı ve derse kaydedildi.';
+$string['registrationquestions'] = 'Sorular';
+$string['registrations'] = 'Kayıtlar';
+$string['reminderhours'] = 'Hatırlatma saati';
+$string['reminderhours_help'] = 'Hatırlatmanın, etkinlik başlangıcından kaç saat önce kayıtlı kullanıcılara gönderileceği. Sıfır değeri hatırlatmayı devre dışı bırakır.';
+$string['remindersandcalendar'] = 'Hatırlatmalar ve takvim';
+$string['resendmessage'] = 'İletiyi yeniden gönder';
+$string['role'] = 'Rol ata';
+$string['sitecalendar'] = 'Site takviminde göster';
+$string['sitecalendar_help'] = 'Etkinliği ayrıca site takviminde yayımlar; böylece ziyaretçiler ve derse kayıtlı olmayan kullanıcılar da etkinliği görebilir.';
+$string['slug'] = 'Açılış sayfası kısa adı';
+$string['slug_help'] = 'Açılış sayfası adresi için isteğe bağlı kısa bir ad, örneğin spring-meetup. 3 ile 100 arasında küçük harf, rakam veya kısa çizgi kullanın. Sitede benzersiz olmalıdır.';
+$string['slugtaken'] = 'Bu kısa ad başka bir etkinlik tarafından kullanılıyor.';
+$string['source'] = 'Kaynak';
+$string['sourcemanager'] = 'Yönetici tarafından eklendi';
+$string['sourceself'] = 'Kendi kendine kayıt';
+$string['status'] = 'Etkinlik kayıtlarına izin ver';
+$string['status_help'] = 'Devre dışı bırakılırsa kimse bu etkinliğe kayıt olamaz ve açılış sayfası gizlenir.';
+$string['statuscancelled'] = 'İptal edildi';
+$string['statusclosed'] = 'Kapalı';
+$string['statusfull'] = 'Dolu';
+$string['statusnotyet'] = 'Henüz açılmadı';
+$string['statusopen'] = 'Açık';
+$string['statuspast'] = 'Sona erdi';
+$string['statusregistered'] = 'Kayıtlı';
+$string['statuswaiting'] = 'Bekleme listesinde';
+$string['summary'] = 'Kısa özet';
+$string['summary_help'] = 'Etkinlik başlığında ve kartlarda gösterilen bir veya iki cümle. Multilang etiketlerine izin verilir.';
+$string['tasksendreminders'] = 'Etkinlik hatırlatmalarını gönder';
+$string['timecancelled'] = 'İptal tarihi';
+$string['timeconsented'] = 'Onay tarihi';
+$string['timeend'] = 'Etkinlik bitişi';
+$string['timeregistered'] = 'Kayıt tarihi';
+$string['timestart'] = 'Etkinlik başlangıcı';
+$string['timestart_help'] = 'Etkinliğin başladığı tarih ve saat, etkinlik saat diliminde.';
+$string['timezoneeditor'] = 'Saat dilimim ({$a})';
+$string['viewregistrations'] = 'Kayıtları görüntüle';
+$string['visibility'] = 'Açılış sayfası görünürlüğü';
+$string['visibility_help'] = 'Herkese açık: açılış sayfasını herkes görebilir. Yalnızca oturum açmış kullanıcılar: ziyaretçilerden önce oturum açmaları istenir. Kayıt olmak her zaman oturum açmayı gerektirir.';
+$string['visibilityloggedin'] = 'Yalnızca oturum açmış kullanıcılar';
+$string['visibilitypublic'] = 'Herkese açık';
+$string['waitingnotice'] = 'Bekleme listesindesiniz. Bir yer boşalırsa otomatik olarak derse kaydedileceksiniz.';
+$string['waitlist'] = 'Bekleme listesini etkinleştir';
+$string['waitlist_help'] = 'Tüm yerler dolduğunda yeni kayıtlar bir bekleme listesine alınır. Biri kaydını iptal ettiğinde yer, listedeki ilk kişiye verilir. Bekleme listesi yoksa etkinlik dolduğunda kayıt kapanır.';
+$string['waitlistjoined'] = 'Bu etkinlik dolu. Bekleme listesindesiniz ve bir yer boşalırsa derse kaydedileceksiniz.';
+$string['waitlistnotice'] = 'Bu etkinlik dolu. Kayıt olursanız bekleme listesine alınırsınız ve bir yer boşaldığında derse kaydedilirsiniz.';
+$string['when'] = 'Ne zaman';
+$string['where'] = 'Nerede';
+$string['yourdetails'] = 'Bilgileriniz';

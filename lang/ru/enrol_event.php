@@ -1,0 +1,265 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'enrol_event', language 'ru'.
+ *
+ * @package    enrol_event
+ * @copyright  2026 Antoni Bertran
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aboutevent'] = 'О мероприятии';
+$string['addtocalendar'] = 'Добавить в календарь';
+$string['alreadyenrolled'] = 'У вас уже есть доступ к этому курсу.';
+$string['attended'] = 'Присутствовал(а)';
+$string['attendedmark'] = 'Отметить присутствие';
+$string['attendedunmark'] = 'Снять отметку о присутствии';
+$string['banner'] = 'Изображение баннера';
+$string['banner_help'] = 'Изображение, которое отображается в верхней части целевой страницы. Если оно не задано, используется изображение обзора курса.';
+$string['cachedef_ratelimit'] = 'Счётчики попыток регистрации';
+$string['calendargoogle'] = 'Google Calendar';
+$string['calendarics'] = 'Скачать файл .ics';
+$string['calendaroutlook'] = 'Outlook в вебе';
+$string['cancelconfirm'] = 'Вы хотите отменить свою регистрацию?';
+$string['cancelconfirmbutton'] = 'Подтвердить отмену';
+$string['cancelkeep'] = 'Сохранить мою регистрацию';
+$string['cancelregistration'] = 'Отменить мою регистрацию';
+$string['cancelregistrationaction'] = 'Отменить регистрацию';
+$string['confirmationemail'] = 'Письмо с подтверждением';
+$string['confirmattended'] = 'Отметить присутствие: {$a}?';
+$string['confirmcancel'] = 'Отменить регистрацию: {$a}? Если освободится место, следующий участник из листа ожидания будет зарегистрирован.';
+$string['confirmpromote'] = 'Перевести из листа ожидания и записать на курс: {$a}, даже если на мероприятии нет свободных мест?';
+$string['confirmresend'] = 'Отправить сообщение о регистрации повторно: {$a}?';
+$string['confirmunattended'] = 'Снять отметку о присутствии: {$a}?';
+$string['consent'] = 'Я ознакомился(лась) с уведомлением о конфиденциальности и согласен(на) на обработку моих данных для целей этого мероприятия.';
+$string['copylandingurl'] = 'Копировать';
+$string['defaultemailbody'] = '<p>Здравствуйте, {firstname}!</p><p>Ваша регистрация на мероприятие «{eventname}» подтверждена.</p><p>Дата: {eventdate}</p><p>Место проведения: {location}</p><p>Ссылка на встречу: {meetingurl}</p><p>Если вы не сможете присутствовать, вы можете отменить регистрацию здесь: {cancelurl}</p>';
+$string['defaultemailsubject'] = 'Регистрация подтверждена: {eventname}';
+$string['defaultreminderhours'] = 'Время напоминания по умолчанию (в часах)';
+$string['defaultreminderhours_desc'] = 'За сколько часов до начала мероприятия отправлять напоминание. Значение 0 отключает напоминание.';
+$string['defaultrole'] = 'Роль по умолчанию';
+$string['defaultrole_desc'] = 'Роль, которая назначается пользователям при регистрации на мероприятие.';
+$string['description'] = 'Описание';
+$string['description_help'] = 'Полное описание мероприятия, которое отображается на целевой странице. Если оно не задано, отображается описание курса.';
+$string['emailbody'] = 'Текст письма';
+$string['emailbody_help'] = 'Текст сообщения с подтверждением. Допустимые заполнители: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['emailsubject'] = 'Тема письма';
+$string['emailsubject_help'] = 'Тема сообщения с подтверждением. Допустимые заполнители: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['entityregistration'] = 'Регистрация на мероприятие';
+$string['erroralreadyenrolled'] = 'У вас уже есть доступ к этому курсу.';
+$string['erroralreadyregistered'] = 'Вы уже зарегистрированы на это мероприятие.';
+$string['errorcloseafterend'] = 'Регистрация не должна закрываться после окончания мероприятия.';
+$string['errorclosebeforeopen'] = 'Регистрация должна закрываться после её открытия.';
+$string['errorconsentrequired'] = 'Для регистрации необходимо принять уведомление о конфиденциальности.';
+$string['errorendbeforestart'] = 'Мероприятие должно заканчиваться после его начала.';
+$string['erroreventfull'] = 'На этом мероприятии нет свободных мест.';
+$string['erroreventpast'] = 'Это мероприятие уже закончилось.';
+$string['errorinvalidanswer'] = 'Выберите допустимый ответ.';
+$string['errorinvalidmodality'] = 'Выберите допустимый формат проведения.';
+$string['errorinvalidplaces'] = 'Введите целое число мест от 0 до {$a}.';
+$string['errorinvalidreminderhours'] = 'Введите целое число часов от 0 до 9999.';
+$string['errorinvalidtimezone'] = 'Выберите допустимый часовой пояс.';
+$string['errorinvalidurl'] = 'Введите допустимый URL-адрес, начинающийся с http:// или https://.';
+$string['errorlockbusy'] = 'Система регистрации сейчас занята. Повторите попытку через несколько секунд.';
+$string['errorloginrequired'] = 'Для регистрации необходимо войти в систему.';
+$string['errormissingtimes'] = 'Укажите время начала и окончания мероприятия.';
+$string['errornotavailable'] = 'Регистрация на это мероприятие не открыта.';
+$string['errornotopenyet'] = 'Регистрация ещё не открыта.';
+$string['errornotregistered'] = 'Вы не зарегистрированы на это мероприятие.';
+$string['errornotwaiting'] = 'Эта регистрация не находится в листе ожидания.';
+$string['erroropenafterend'] = 'Регистрация должна открываться до окончания мероприятия.';
+$string['errorplaceholdersyntax'] = 'Несбалансированные фигурные скобки. Используйте заполнители вида {firstname} или удалите скобки.';
+$string['errorquestionduplicateoptions'] = 'Варианты ответа не должны повторяться.';
+$string['errorquestionlabel'] = 'Введите текст вопроса.';
+$string['errorquestionnotfound'] = 'Вопрос не существует.';
+$string['errorquestionoptions'] = 'Введите хотя бы один вариант ответа, по одному в строке.';
+$string['errorquestionoptionslocked'] = 'Варианты ответа, на которые уже есть ответы, нельзя удалять или переименовывать. Отсутствуют: {$a}';
+$string['errorquestiontype'] = 'Выберите допустимый тип вопроса.';
+$string['errorquestiontypelocked'] = 'Тип вопроса, на который уже есть ответы, изменить нельзя.';
+$string['errorratelimit'] = 'Слишком много попыток регистрации. Повторите попытку позже.';
+$string['errorregistrationclosed'] = 'Регистрация закрыта.';
+$string['errorrequiredanswer'] = 'Этот вопрос обязателен.';
+$string['errortoolong'] = 'Введите не более {$a} символов.';
+$string['errorunknownplaceholder'] = 'Неизвестные заполнители: {$a}';
+$string['event:config'] = 'Настраивать экземпляры регистрации на мероприятие';
+$string['event:manage'] = 'Управлять регистрациями на мероприятие';
+$string['event:unenrol'] = 'Отчислять пользователей с мероприятия';
+$string['event:unenrolself'] = 'Отменять собственную регистрацию на мероприятие';
+$string['event:viewregistrations'] = 'Просматривать регистрации на мероприятие';
+$string['eventdetails'] = 'Сведения о мероприятии';
+$string['eventregistrationcancelled'] = 'Регистрация на мероприятие отменена';
+$string['eventregistrationcancelleddesc'] = 'Пользователь с id \'{$a->userid}\' отменил регистрацию пользователя с id \'{$a->relateduserid}\' на мероприятие экземпляра способа записи с id \'{$a->enrolid}\'.';
+$string['eventregistrationcreated'] = 'Регистрация на мероприятие создана';
+$string['eventregistrationcreateddesc'] = 'Пользователь с id \'{$a->userid}\' зарегистрировал пользователя с id \'{$a->relateduserid}\' на мероприятие экземпляра способа записи с id \'{$a->enrolid}\'.';
+$string['eventregistrationpromoted'] = 'Регистрация на мероприятие переведена из листа ожидания';
+$string['eventregistrationpromoteddesc'] = 'Пользователь с id \'{$a->relateduserid}\' переведён из листа ожидания в число зарегистрированных на мероприятие экземпляра способа записи с id \'{$a->enrolid}\'. Действие выполнил пользователь с id \'{$a->userid}\'.';
+$string['eventregistrationwaitlisted'] = 'Регистрация на мероприятие помещена в лист ожидания';
+$string['eventregistrationwaitlisteddesc'] = 'Пользователь с id \'{$a->relateduserid}\' добавлен в лист ожидания мероприятия экземпляра способа записи с id \'{$a->enrolid}\'.';
+$string['eventtimezone'] = 'Часовой пояс мероприятия';
+$string['eventtimezone_help'] = 'Часовой пояс мероприятия. Время начала и окончания мероприятия вводится и отображается в этом часовом поясе независимо от вашего собственного, и посетители видят мероприятие в нём. Выберите его до ввода времени. При выборе варианта по умолчанию время задаётся в вашем собственном часовом поясе, и этот часовой пояс сохраняется вместе с мероприятием, поэтому мероприятие не сдвинется, если вы позже измените часовой пояс в своём профиле. Даты открытия и закрытия регистрации всегда используют ваш собственный часовой пояс.';
+$string['gotocourse'] = 'Перейти к курсу';
+$string['invalidslug'] = 'Слаг должен содержать от 3 до 100 символов: строчные буквы, цифры и дефисы.';
+$string['joinmeeting'] = 'Присоединиться к встрече';
+$string['joinwaitlist'] = 'Встать в лист ожидания';
+$string['landingnotfound'] = 'Это мероприятие не существует или недоступно.';
+$string['landingurl'] = 'URL-адрес целевой страницы';
+$string['landingurl_help'] = 'Адрес публичной страницы этого мероприятия. Поделитесь им, чтобы люди могли зарегистрироваться. Если у мероприятия есть слаг, адрес строится на его основе, иначе используется id экземпляра. После изменения слага сохраните форму, чтобы обновить этот адрес.';
+$string['landingurlcopied'] = 'URL-адрес целевой страницы скопирован в буфер обмена.';
+$string['location'] = 'Место проведения';
+$string['location_help'] = 'Адрес или аудитория, где проходит очное мероприятие. Допускаются теги Multilang.';
+$string['managequestions'] = 'Управление вопросами регистрации';
+$string['maxplaces'] = 'Максимальное число мест';
+$string['maxplaces_help'] = 'Количество доступных мест. Значение 0 означает отсутствие ограничения.';
+$string['meetinglink'] = 'Ссылка на встречу';
+$string['meetinglinkhidden'] = 'Ссылка на встречу показывается зарегистрированным пользователям.';
+$string['meetingurl'] = 'URL-адрес онлайн-встречи';
+$string['meetingurl_help'] = 'Ссылка на онлайн-встречу. Её видят только зарегистрированные пользователи.';
+$string['messagecancelledbody'] = '<p>Здравствуйте, {firstname}!</p><p>Ваша регистрация на мероприятие «{eventname}» отменена.</p><p>Если вы хотите зарегистрироваться снова, перейдите на страницу мероприятия: {landingurl}</p>';
+$string['messagecancelledsubject'] = 'Регистрация отменена: {eventname}';
+$string['messagenotsent'] = 'Сообщение не было отправлено: {$a}.';
+$string['messagepromotedbody'] = '<p>Здравствуйте, {firstname}!</p><p>Освободилось место, и теперь вы зарегистрированы на мероприятие «{eventname}».</p><p>Дата: {eventdate}</p><p>Место проведения: {location}</p><p>Ссылка на встречу: {meetingurl}</p><p>Если вы не сможете присутствовать, вы можете отменить регистрацию здесь: {cancelurl}</p>';
+$string['messagepromotedsubject'] = 'Для вас освободилось место: {eventname}';
+$string['messageprovider:event_reminder'] = 'Напоминание о мероприятии';
+$string['messageprovider:registration_cancelled'] = 'Регистрация отменена';
+$string['messageprovider:registration_confirmed'] = 'Регистрация подтверждена';
+$string['messageprovider:registration_promoted'] = 'Переведён из листа ожидания';
+$string['messageprovider:registration_waitlisted'] = 'Добавлен в лист ожидания';
+$string['messagereminderbody'] = '<p>Здравствуйте, {firstname}!</p><p>Напоминаем, что мероприятие «{eventname}» скоро начнётся.</p><p>Дата: {eventdate}</p><p>Место проведения: {location}</p><p>Ссылка на встречу: {meetingurl}</p><p>Страница мероприятия: {landingurl}</p><p>Если вы не сможете присутствовать, вы можете отменить регистрацию здесь: {cancelurl}</p>';
+$string['messageremindersubject'] = 'Напоминание: {eventname}';
+$string['messageresent'] = 'Сообщение отправлено: {$a}.';
+$string['messagewaitlistedbody'] = '<p>Здравствуйте, {firstname}!</p><p>На мероприятии «{eventname}» нет свободных мест, и вы находитесь в листе ожидания. Если место освободится, вы будете записаны на курс, и мы вас уведомим.</p><p>Дата: {eventdate}</p><p>Страница мероприятия: {landingurl}</p><p>Чтобы покинуть лист ожидания, отмените свою регистрацию здесь: {cancelurl}</p>';
+$string['messagewaitlistedsubject'] = 'Вы в листе ожидания: {eventname}';
+$string['modality'] = 'Формат проведения';
+$string['modalityhybrid'] = 'Смешанный';
+$string['modalityonline'] = 'Онлайн';
+$string['modalityonsite'] = 'Очно';
+$string['noquestions'] = 'У этого мероприятия пока нет вопросов регистрации.';
+$string['oneinstancepercourse'] = 'В курсе может быть только один экземпляр регистрации на мероприятие.';
+$string['placesleft'] = 'Осталось мест: {$a->left} из {$a->total}';
+$string['pluginname'] = 'Регистрация на мероприятие';
+$string['pluginname_desc'] = 'Плагин регистрации на мероприятие позволяет пользователям записываться на мероприятие через публичную целевую страницу. Зарегистрированные пользователи записываются на курс. Доступны необязательное ограничение числа мест и лист ожидания.';
+$string['privacy'] = 'Защита данных';
+$string['privacy:metadata:core_enrol'] = 'Запись пользователя на курс хранится в системе записи на курсы.';
+$string['privacy:metadata:core_message'] = 'Уведомления о подтверждении, отмене и напоминания отправляются пользователю через систему сообщений.';
+$string['privacy:metadata:enrol_event'] = 'Настройки экземпляров регистрации на мероприятие.';
+$string['privacy:metadata:enrol_event:usermodified'] = 'ID пользователя, который последним изменил настройки мероприятия.';
+$string['privacy:metadata:enrol_event_answer'] = 'Ответы пользователя на вопросы регистрации на мероприятие.';
+$string['privacy:metadata:enrol_event_answer:value'] = 'Ответ на вопрос регистрации.';
+$string['privacy:metadata:enrol_event_reg'] = 'Регистрации пользователей на мероприятия.';
+$string['privacy:metadata:enrol_event_reg:attended'] = 'Присутствовал ли пользователь на мероприятии.';
+$string['privacy:metadata:enrol_event_reg:source'] = 'Зарегистрировался ли пользователь самостоятельно или был добавлен менеджером.';
+$string['privacy:metadata:enrol_event_reg:status'] = 'Зарегистрирован ли пользователь, находится в листе ожидания или регистрация отменена.';
+$string['privacy:metadata:enrol_event_reg:timecancelled'] = 'Время отмены регистрации.';
+$string['privacy:metadata:enrol_event_reg:timeconsented'] = 'Время, когда пользователь принял уведомление о защите данных.';
+$string['privacy:metadata:enrol_event_reg:timecreated'] = 'Время создания регистрации.';
+$string['privacy:metadata:enrol_event_reg:timemodified'] = 'Время последнего изменения регистрации.';
+$string['privacy:metadata:enrol_event_reg:timeregistered'] = 'Время, когда пользователь последний раз отправил форму регистрации.';
+$string['privacy:metadata:enrol_event_reg:timereminded'] = 'Время отправки напоминания пользователю.';
+$string['privacy:metadata:enrol_event_reg:userid'] = 'ID зарегистрированного пользователя.';
+$string['privacynotice'] = 'Уведомление о защите данных';
+$string['privacynotice_help'] = 'Уведомление, которое отображается рядом с флажком согласия в форме регистрации. Допускаются теги Multilang.';
+$string['promote'] = 'Перевести из листа ожидания';
+$string['questionadd'] = 'Добавить вопрос';
+$string['questionadded'] = 'Вопрос добавлен.';
+$string['questioncolumn'] = '{$a}';
+$string['questiondeleteconfirm'] = 'Удалить вопрос «{$a->label}»? Ответы на него (количество: {$a->answers}) также будут удалены. Это действие нельзя отменить.';
+$string['questiondeleted'] = 'Вопрос удалён.';
+$string['questionedit'] = 'Редактировать вопрос';
+$string['questionlabel'] = 'Вопрос';
+$string['questionlabel_help'] = 'Текст, который отображается пользователю в форме регистрации, не более 255 символов. Допускаются теги Multilang.';
+$string['questionmovedown'] = 'Переместить вниз';
+$string['questionmoveup'] = 'Переместить вверх';
+$string['questionoptions'] = 'Варианты ответа';
+$string['questionoptions_help'] = 'Один вариант в строке. Используется только для вопросов типа «Переключатели», «Выпадающий список» и «Флажки», для остальных типов игнорируется.';
+$string['questionrequired'] = 'Обязательный';
+$string['questions'] = 'Вопросы регистрации';
+$string['questiontype'] = 'Тип вопроса';
+$string['questiontype_help'] = 'Тип нельзя изменить после того, как пользователи ответили на вопрос.';
+$string['questiontypecheckbox'] = 'Флажки';
+$string['questiontypecountry'] = 'Страна';
+$string['questiontyperadio'] = 'Переключатели';
+$string['questiontypeselect'] = 'Выпадающий список';
+$string['questiontypetext'] = 'Короткий текст';
+$string['questiontypetextarea'] = 'Длинный текст';
+$string['questionupdated'] = 'Вопрос обновлён.';
+$string['ratelimitip'] = 'Изменения регистрации на один IP-адрес';
+$string['ratelimitip_desc'] = 'Максимальное число изменений регистрации (регистрация или отмена) с одного IP-адреса за 10 минут.';
+$string['ratelimituser'] = 'Изменения регистрации на одного пользователя';
+$string['ratelimituser_desc'] = 'Максимальное число изменений регистрации (регистрация или отмена) от одного пользователя за 10 минут.';
+$string['register'] = 'Зарегистрироваться';
+$string['registerbutton'] = 'Завершить регистрацию';
+$string['registration'] = 'Регистрация';
+$string['registrationattendedupdated'] = 'Отметка о присутствии обновлена: {$a}.';
+$string['registrationcancelled'] = 'Ваша регистрация отменена.';
+$string['registrationcancelledfor'] = 'Регистрация отменена: {$a}.';
+$string['registrationcloses'] = 'Регистрация закрывается';
+$string['registrationcloses_help'] = 'Последний момент, когда можно зарегистрироваться. Он не должен быть позже окончания мероприятия. Если параметр отключён, регистрация остаётся открытой до окончания мероприятия.';
+$string['registrationcomplete'] = 'Вы зарегистрированы на это мероприятие.';
+$string['registrationneedsaccount'] = 'Для регистрации требуется учётная запись Moodle. Самостоятельная регистрация на сайте отключена, поэтому зарегистрироваться могут только те, у кого уже есть учётная запись.';
+$string['registrationopens'] = 'Регистрация открывается';
+$string['registrationopens_help'] = 'Первый момент, когда можно зарегистрироваться. Если параметр отключён, регистрация открыта сразу после включения экземпляра.';
+$string['registrationpromoted'] = 'Переведён из листа ожидания и записан на курс: {$a}.';
+$string['registrationquestions'] = 'Вопросы';
+$string['registrations'] = 'Регистрации';
+$string['reminderhours'] = 'Время напоминания (в часах)';
+$string['reminderhours_help'] = 'За сколько часов до начала мероприятия отправлять напоминание зарегистрированным пользователям. Значение 0 отключает напоминание.';
+$string['remindersandcalendar'] = 'Напоминания и календарь';
+$string['resendmessage'] = 'Отправить сообщение повторно';
+$string['role'] = 'Назначаемая роль';
+$string['sitecalendar'] = 'Показывать в календаре сайта';
+$string['sitecalendar_help'] = 'Также публиковать мероприятие в календаре сайта, чтобы его могли видеть посетители и пользователи, не записанные на курс.';
+$string['slug'] = 'Слаг целевой страницы';
+$string['slug_help'] = 'Необязательное короткое имя для адреса целевой страницы, например spring-meetup. Используйте от 3 до 100 строчных букв, цифр или дефисов. Оно должно быть уникальным на сайте.';
+$string['slugtaken'] = 'Этот слаг уже используется другим мероприятием.';
+$string['source'] = 'Источник';
+$string['sourcemanager'] = 'Добавлен менеджером';
+$string['sourceself'] = 'Самостоятельная регистрация';
+$string['status'] = 'Разрешить регистрацию на мероприятие';
+$string['status_help'] = 'Если параметр отключён, никто не может зарегистрироваться на это мероприятие, а целевая страница скрыта.';
+$string['statuscancelled'] = 'Отменена';
+$string['statusclosed'] = 'Закрыта';
+$string['statusfull'] = 'Мест нет';
+$string['statusnotyet'] = 'Ещё не открыта';
+$string['statusopen'] = 'Открыта';
+$string['statuspast'] = 'Завершено';
+$string['statusregistered'] = 'Зарегистрирован';
+$string['statuswaiting'] = 'В листе ожидания';
+$string['summary'] = 'Краткое описание';
+$string['summary_help'] = 'Одно-два предложения, которые отображаются в заголовке мероприятия и в карточках. Допускаются теги Multilang.';
+$string['tasksendreminders'] = 'Отправка напоминаний о мероприятиях';
+$string['timecancelled'] = 'Дата отмены';
+$string['timeconsented'] = 'Дата согласия';
+$string['timeend'] = 'Окончание мероприятия';
+$string['timeregistered'] = 'Дата регистрации';
+$string['timestart'] = 'Начало мероприятия';
+$string['timestart_help'] = 'Дата и время начала мероприятия в часовом поясе мероприятия.';
+$string['timezoneeditor'] = 'Мой часовой пояс ({$a})';
+$string['viewregistrations'] = 'Просмотр регистраций';
+$string['visibility'] = 'Видимость целевой страницы';
+$string['visibility_help'] = 'Публичная: целевую страницу может видеть любой посетитель. Только для вошедших пользователей: посетителям сначала предлагается войти в систему. Для регистрации вход в систему требуется всегда.';
+$string['visibilityloggedin'] = 'Только для вошедших пользователей';
+$string['visibilitypublic'] = 'Публичная';
+$string['waitingnotice'] = 'Вы находитесь в листе ожидания. Если место освободится, вы будете записаны на курс автоматически.';
+$string['waitlist'] = 'Включить лист ожидания';
+$string['waitlist_help'] = 'Когда все места заняты, новые регистрации попадают в лист ожидания. Первый участник из списка получает место, когда кто-то отменяет регистрацию. Без листа ожидания регистрация закрывается, когда на мероприятии не остаётся свободных мест.';
+$string['waitlistjoined'] = 'На этом мероприятии нет свободных мест. Вы находитесь в листе ожидания и будете записаны на курс, если место освободится.';
+$string['waitlistnotice'] = 'На этом мероприятии нет свободных мест. Если вы зарегистрируетесь, вы попадёте в лист ожидания и будете записаны на курс, когда место освободится.';
+$string['when'] = 'Когда';
+$string['where'] = 'Где';
+$string['yourdetails'] = 'Ваши данные';

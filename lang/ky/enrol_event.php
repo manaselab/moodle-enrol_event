@@ -1,0 +1,265 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'enrol_event', language 'ky'.
+ *
+ * @package    enrol_event
+ * @copyright  2026 Antoni Bertran
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aboutevent'] = 'Бул иш-чара жөнүндө';
+$string['addtocalendar'] = 'Календарга кошуу';
+$string['alreadyenrolled'] = 'Сизде бул мейкиндикке мурунтан эле кирүү мүмкүнчүлүгү бар.';
+$string['attended'] = 'Катышты';
+$string['attendedmark'] = 'Катышты деп белгилөө';
+$string['attendedunmark'] = 'Катышты деген белгини алып салуу';
+$string['banner'] = 'Баннер сүрөтү';
+$string['banner_help'] = 'Кирүү баракчасынын үстүндө көрсөтүлүүчү сүрөт. Бош калса, курстун сүрөтү колдонулат.';
+$string['cachedef_ratelimit'] = 'Каттоо аракеттеринин эсептегичтери';
+$string['calendargoogle'] = 'Google Calendar';
+$string['calendarics'] = '.ics файлын жүктөп алуу';
+$string['calendaroutlook'] = 'Outlook (веб-версия)';
+$string['cancelconfirm'] = 'Каттоону жокко чыгарууну каалайсызбы?';
+$string['cancelconfirmbutton'] = 'Жокко чыгарууну ырастоо';
+$string['cancelkeep'] = 'Каттоону сактап калуу';
+$string['cancelregistration'] = 'Каттоомду жокко чыгаруу';
+$string['cancelregistrationaction'] = 'Каттоону жокко чыгаруу';
+$string['confirmationemail'] = 'Ырастоо каты';
+$string['confirmattended'] = '{$a} катышты деп белгилейсизби?';
+$string['confirmcancel'] = '{$a} каттоосун жокко чыгарасызбы? Орун бошосо, күтүү тизмесиндеги кийинки адам каттоого өткөрүлөт.';
+$string['confirmpromote'] = '{$a} күтүү тизмесинен чыгарып, колдонуучуну курска жазасызбы (иш-чарада орун калбаса да)?';
+$string['confirmresend'] = 'Каттоо жөнүндө билдирүүнү {$a} дарегине кайра жөнөтөсүзбү?';
+$string['confirmunattended'] = '{$a} үчүн катышты деген белгини алып саласызбы?';
+$string['consent'] = 'Мен купуялуулук эскертүүсүн окудум жана ушул иш-чара үчүн менин маалыматтарымды иштетүүгө макулмун.';
+$string['copylandingurl'] = 'Көчүрүү';
+$string['defaultemailbody'] = '<p>Саламатсызбы, {firstname},</p><p>{eventname} иш-чарасына каттоо ырасталды.</p><p>Күнү: {eventdate}</p><p>Орду: {location}</p><p>Жолугушуунун шилтемеси: {meetingurl}</p><p>Эгер катыша албай калсаңыз, каттоону бул жерден жокко чыгара аласыз: {cancelurl}</p>';
+$string['defaultemailsubject'] = 'Каттоо ырасталды: {eventname}';
+$string['defaultreminderhours'] = 'Эскертменин демейки саны (саат)';
+$string['defaultreminderhours_desc'] = 'Эскертмени иш-чара башталардан канча саат мурун жөнөтүү керек. Нөл болсо, эскертме өчүрүлөт.';
+$string['defaultrole'] = 'Демейки ролду дайындоо';
+$string['defaultrole_desc'] = 'Колдонуучулар иш-чарага катталганда аларга дайындалуучу роль.';
+$string['description'] = 'Сүрөттөмө';
+$string['description_help'] = 'Иш-чаранын толук сүрөттөмөсү, кирүү баракчасында көрсөтүлөт. Бош калса, анын ордуна курстун кыскача сүрөттөмөсү көрсөтүлөт.';
+$string['emailbody'] = 'Каттын тексти';
+$string['emailbody_help'] = 'Ырастоо билдирүүсүнүн тексти. Колдонууга болгон толтургучтар: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['emailsubject'] = 'Каттын темасы';
+$string['emailsubject_help'] = 'Ырастоо билдирүүсүнүн темасы. Колдонууга болгон толтургучтар: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['entityregistration'] = 'Иш-чарага каттоо';
+$string['erroralreadyenrolled'] = 'Сизде бул мейкиндикке мурунтан эле кирүү мүмкүнчүлүгү бар.';
+$string['erroralreadyregistered'] = 'Сиз бул иш-чарага мурунтан эле катталгансыз.';
+$string['errorcloseafterend'] = 'Каттоо иш-чара аяктагандан кийин жабылбашы керек.';
+$string['errorclosebeforeopen'] = 'Каттоо ачылгандан кийин жабылышы керек.';
+$string['errorconsentrequired'] = 'Катталуу үчүн купуялуулук эскертүүсүнө макул болушуңуз керек.';
+$string['errorendbeforestart'] = 'Иш-чара башталгандан кийин аякташы керек.';
+$string['erroreventfull'] = 'Бул иш-чарада орун калган жок.';
+$string['erroreventpast'] = 'Бул иш-чара мурунтан эле аяктады.';
+$string['errorinvalidanswer'] = 'Туура жоопту тандаңыз.';
+$string['errorinvalidmodality'] = 'Туура форматты тандаңыз.';
+$string['errorinvalidplaces'] = '0дөн {$a} чейинки орундардын бүтүн санын киргизиңиз.';
+$string['errorinvalidreminderhours'] = '0дөн 9999 чейинки сааттардын бүтүн санын киргизиңиз.';
+$string['errorinvalidtimezone'] = 'Туура убакыт алкагын тандаңыз.';
+$string['errorinvalidurl'] = 'http:// же https:// менен башталган туура URL киргизиңиз.';
+$string['errorlockbusy'] = 'Каттоо азыр бош эмес. Бир аздан кийин кайра аракет кылыңыз.';
+$string['errorloginrequired'] = 'Катталуу үчүн системага кирүүңүз керек.';
+$string['errormissingtimes'] = 'Иш-чаранын башталышын жана аякташын киргизиңиз.';
+$string['errornotavailable'] = 'Бул иш-чарага каттоо ачык эмес.';
+$string['errornotopenyet'] = 'Каттоо азырынча ачыла элек.';
+$string['errornotregistered'] = 'Сиз бул иш-чарага катталган жоксуз.';
+$string['errornotwaiting'] = 'Бул каттоо күтүү тизмесинде эмес.';
+$string['erroropenafterend'] = 'Каттоо иш-чара аяктаганга чейин ачылышы керек.';
+$string['errorplaceholdersyntax'] = 'Фигуралуу кашаалар тең эмес. {firstname} сыяктуу толтургучтарды колдонуңуз же кашааларды алып салыңыз.';
+$string['errorquestionduplicateoptions'] = 'Варианттар бири-биринен айырмаланышы керек.';
+$string['errorquestionlabel'] = 'Суроонун текстин киргизиңиз.';
+$string['errorquestionnotfound'] = 'Мындай суроо жок.';
+$string['errorquestionoptions'] = 'Жок дегенде бир вариант киргизиңиз, ар бир сапка бирден.';
+$string['errorquestionoptionslocked'] = 'Жооптору бар варианттарды өчүрүүгө же атын өзгөртүүгө болбойт. Жетишпегендери: {$a}';
+$string['errorquestiontype'] = 'Суроонун туура түрүн тандаңыз.';
+$string['errorquestiontypelocked'] = 'Жооптору бар суроонун түрүн өзгөртүүгө болбойт.';
+$string['errorratelimit'] = 'Каттоо аракеттери өтө көп. Кийинчерээк кайра аракет кылыңыз.';
+$string['errorregistrationclosed'] = 'Каттоо жабык.';
+$string['errorrequiredanswer'] = 'Бул суроого жооп берүү милдеттүү.';
+$string['errortoolong'] = 'Эң көбү {$a} белги киргизиңиз.';
+$string['errorunknownplaceholder'] = 'Белгисиз толтургучтар: {$a}';
+$string['event:config'] = 'Иш-чарага каттоо нускаларын конфигурациялоо';
+$string['event:manage'] = 'Иш-чарага каттоолорду башкаруу';
+$string['event:unenrol'] = 'Колдонуучуларды иш-чарадан чыгаруу';
+$string['event:unenrolself'] = 'Өзүнүн иш-чарага каттоосун жокко чыгаруу';
+$string['event:viewregistrations'] = 'Иш-чарага каттоолорду көрүү';
+$string['eventdetails'] = 'Иш-чаранын чоо-жайы';
+$string['eventregistrationcancelled'] = 'Иш-чарага каттоо жокко чыгарылды';
+$string['eventregistrationcancelleddesc'] = 'Идентификатору \'{$a->userid}\' болгон колдонуучу идентификатору \'{$a->relateduserid}\' болгон колдонуучунун, идентификатору \'{$a->enrolid}\' болгон жазуу нускасынын иш-чарасына каттоосун жокко чыгарды.';
+$string['eventregistrationcreated'] = 'Иш-чарага каттоо түзүлдү';
+$string['eventregistrationcreateddesc'] = 'Идентификатору \'{$a->userid}\' болгон колдонуучу идентификатору \'{$a->relateduserid}\' болгон колдонуучуну, идентификатору \'{$a->enrolid}\' болгон жазуу нускасынын иш-чарасына каттады.';
+$string['eventregistrationpromoted'] = 'Иш-чарага каттоо күтүү тизмесинен өткөрүлдү';
+$string['eventregistrationpromoteddesc'] = 'Идентификатору \'{$a->relateduserid}\' болгон колдонуучу күтүү тизмесинен идентификатору \'{$a->enrolid}\' болгон жазуу нускасынын иш-чарасынын катталган колдонуучуларына өткөрүлдү. Аракетти идентификатору \'{$a->userid}\' болгон колдонуучу аткарды.';
+$string['eventregistrationwaitlisted'] = 'Иш-чарага каттоо күтүү тизмесине кошулду';
+$string['eventregistrationwaitlisteddesc'] = 'Идентификатору \'{$a->relateduserid}\' болгон колдонуучу идентификатору \'{$a->enrolid}\' болгон жазуу нускасынын иш-чарасынын күтүү тизмесине кошулду.';
+$string['eventtimezone'] = 'Иш-чаранын убакыт алкагы';
+$string['eventtimezone_help'] = 'Иш-чаранын убакыт алкагы. Иш-чаранын башталышы менен аякташы сиздин убакыт алкагыңыз кандай болбосун ушул убакыт алкагында киргизилет жана көрсөтүлөт, коноктор да иш-чараны ушул убакыт алкагында көрүшөт. Убакытты киргизгенге чейин аны тандаңыз. Демейки вариантта убакыт сиздин убакыт алкагыңызда болот жана ал иш-чара менен бирге сакталат, ошондуктан профилиңиздеги убакыт алкагын кийин өзгөртсөңүз да иш-чара жылбайт. Каттоонун ачылуу жана жабылуу күндөрү дайыма сиздин убакыт алкагыңызды колдонот.';
+$string['gotocourse'] = 'Курска өтүү';
+$string['invalidslug'] = 'Слаг 3төн 100гө чейинки белгиден турушу керек: кичине латын тамгалары, цифралар жана дефистер.';
+$string['joinmeeting'] = 'Жолугушууга кошулуу';
+$string['joinwaitlist'] = 'Күтүү тизмесине кошулуу';
+$string['landingnotfound'] = 'Бул иш-чара жок же жеткиликсиз.';
+$string['landingurl'] = 'Кирүү баракчасынын URL дареги';
+$string['landingurl_help'] = 'Бул иш-чаранын жалпыга ачык баракчасынын дареги. Адамдар катталышы үчүн аны бөлүшүңүз. Иш-чарада слаг болсо, дарек ошону колдонот, болбосо нускасынын идентификаторун колдонот. Слагды өзгөрткөндөн кийин бул даректи жаңыртуу үчүн форманы сактаңыз.';
+$string['landingurlcopied'] = 'Кирүү баракчасынын URL дареги алмашуу буферине көчүрүлдү.';
+$string['location'] = 'Орду';
+$string['location_help'] = 'Иш-чара жүзмө-жүз өтсө, анын дареги же залы. Multilang тегдерине уруксат берилет.';
+$string['managequestions'] = 'Каттоо суроолорун башкаруу';
+$string['maxplaces'] = 'Орундардын максималдуу саны';
+$string['maxplaces_help'] = 'Жеткиликтүү орундардын саны. Нөл чектөөсүз дегенди билдирет.';
+$string['meetinglink'] = 'Жолугушуунун шилтемеси';
+$string['meetinglinkhidden'] = 'Жолугушуунун шилтемеси катталган колдонуучуларга көрсөтүлөт.';
+$string['meetingurl'] = 'Онлайн жолугушуунун URL дареги';
+$string['meetingurl_help'] = 'Онлайн жолугушууга шилтеме. Аны катталган колдонуучулар гана көрө алат.';
+$string['messagecancelledbody'] = '<p>Саламатсызбы, {firstname},</p><p>{eventname} иш-чарасына каттооңуз жокко чыгарылды.</p><p>Кайра катталгыңыз келсе, иш-чаранын баракчасына өтүңүз: {landingurl}</p>';
+$string['messagecancelledsubject'] = 'Каттоо жокко чыгарылды: {eventname}';
+$string['messagenotsent'] = 'Билдирүү {$a} дарегине жөнөтүлгөн жок.';
+$string['messagepromotedbody'] = '<p>Саламатсызбы, {firstname},</p><p>Орун бошоду жана сиз {eventname} иш-чарасына катталдыңыз.</p><p>Күнү: {eventdate}</p><p>Орду: {location}</p><p>Жолугушуунун шилтемеси: {meetingurl}</p><p>Эгер катыша албай калсаңыз, каттоону бул жерден жокко чыгара аласыз: {cancelurl}</p>';
+$string['messagepromotedsubject'] = 'Сиз үчүн орун бошоду: {eventname}';
+$string['messageprovider:event_reminder'] = 'Иш-чара жөнүндө эскертме';
+$string['messageprovider:registration_cancelled'] = 'Каттоо жокко чыгарылды';
+$string['messageprovider:registration_confirmed'] = 'Каттоо ырасталды';
+$string['messageprovider:registration_promoted'] = 'Күтүү тизмесинен өткөрүлдү';
+$string['messageprovider:registration_waitlisted'] = 'Күтүү тизмесине кошулду';
+$string['messagereminderbody'] = '<p>Саламатсызбы, {firstname},</p><p>{eventname} иш-чарасы жакында башталарын эскертебиз.</p><p>Күнү: {eventdate}</p><p>Орду: {location}</p><p>Жолугушуунун шилтемеси: {meetingurl}</p><p>Иш-чаранын баракчасы: {landingurl}</p><p>Эгер катыша албай калсаңыз, каттоону бул жерден жокко чыгара аласыз: {cancelurl}</p>';
+$string['messageremindersubject'] = 'Эскертме: {eventname}';
+$string['messageresent'] = 'Билдирүү {$a} дарегине жөнөтүлдү.';
+$string['messagewaitlistedbody'] = '<p>Саламатсызбы, {firstname},</p><p>{eventname} иш-чарасында орун калган жок, ошондуктан сиз күтүү тизмесиндесиз. Орун бошосо, сиз курска жазыласыз жана бул тууралуу билдирүү аласыз.</p><p>Күнү: {eventdate}</p><p>Иш-чаранын баракчасы: {landingurl}</p><p>Күтүү тизмесинен чыгуу үчүн каттоону бул жерден жокко чыгарыңыз: {cancelurl}</p>';
+$string['messagewaitlistedsubject'] = 'Сиз күтүү тизмесиндесиз: {eventname}';
+$string['modality'] = 'Формат';
+$string['modalityhybrid'] = 'Аралаш';
+$string['modalityonline'] = 'Онлайн';
+$string['modalityonsite'] = 'Жүзмө-жүз';
+$string['noquestions'] = 'Бул иш-чарада каттоо суроолору азырынча жок.';
+$string['oneinstancepercourse'] = 'Бир курста иш-чарага каттоонун бир гана нускасы болушу мүмкүн.';
+$string['placesleft'] = '{$a->total} орундун {$a->left} калды';
+$string['pluginname'] = 'Иш-чарага каттоо';
+$string['pluginname_desc'] = 'Иш-чарага каттоо плагини колдонуучуларга жалпыга ачык кирүү баракчасы аркылуу иш-чарага жазылууга мүмкүндүк берет. Катталган колдонуучулар курска жазылат. Орундардын санын чектөө жана күтүү тизмеси милдеттүү эмес.';
+$string['privacy'] = 'Маалыматтарды коргоо';
+$string['privacy:metadata:core_enrol'] = 'Колдонуучунун курска жазылышы жазылуу тутуму тарабынан сакталат.';
+$string['privacy:metadata:core_message'] = 'Ырастоо, жокко чыгаруу жана эскертме билдирмелери колдонуучуга билдирүү тутуму аркылуу жөнөтүлөт.';
+$string['privacy:metadata:enrol_event'] = 'Иш-чарага каттоо нускаларынын жөндөөлөрү.';
+$string['privacy:metadata:enrol_event:usermodified'] = 'Иш-чаранын жөндөөлөрүн акыркы жолу өзгөрткөн колдонуучунун ID.';
+$string['privacy:metadata:enrol_event_answer'] = 'Колдонуучунун иш-чаранын каттоо суроолоруна берген жооптору.';
+$string['privacy:metadata:enrol_event_answer:value'] = 'Каттоо суроосуна берилген жооп.';
+$string['privacy:metadata:enrol_event_reg'] = 'Колдонуучулардын иш-чараларга каттоолору.';
+$string['privacy:metadata:enrol_event_reg:attended'] = 'Колдонуучу иш-чарага катышканбы же жокпу.';
+$string['privacy:metadata:enrol_event_reg:source'] = 'Колдонуучу өзү катталганбы же аны менеджер кошконбу.';
+$string['privacy:metadata:enrol_event_reg:status'] = 'Колдонуучу катталганбы, күтүү тизмесиндеби же каттоосу жокко чыгарылганбы.';
+$string['privacy:metadata:enrol_event_reg:timecancelled'] = 'Каттоо жокко чыгарылган убакыт.';
+$string['privacy:metadata:enrol_event_reg:timeconsented'] = 'Колдонуучу маалыматтарды коргоо эскертүүсүнө макул болгон убакыт.';
+$string['privacy:metadata:enrol_event_reg:timecreated'] = 'Каттоо түзүлгөн убакыт.';
+$string['privacy:metadata:enrol_event_reg:timemodified'] = 'Каттоо акыркы жолу өзгөртүлгөн убакыт.';
+$string['privacy:metadata:enrol_event_reg:timeregistered'] = 'Колдонуучу каттоо формасын акыркы жолу жөнөткөн убакыт.';
+$string['privacy:metadata:enrol_event_reg:timereminded'] = 'Колдонуучуга эскертме жөнөтүлгөн убакыт.';
+$string['privacy:metadata:enrol_event_reg:userid'] = 'Катталган колдонуучунун ID.';
+$string['privacynotice'] = 'Маалыматтарды коргоо жөнүндө эскертүү';
+$string['privacynotice_help'] = 'Каттоо формасында макулдук белгисинин жанында көрсөтүлүүчү эскертүү. Multilang тегдерине уруксат берилет.';
+$string['promote'] = 'Күтүү тизмесинен өткөрүү';
+$string['questionadd'] = 'Суроо кошуу';
+$string['questionadded'] = 'Суроо кошулду.';
+$string['questioncolumn'] = '{$a}';
+$string['questiondeleteconfirm'] = '"{$a->label}" суроосун өчүрөсүзбү? Ага берилген {$a->answers} жооп да өчүрүлөт. Муну артка кайтаруу мүмкүн эмес.';
+$string['questiondeleted'] = 'Суроо өчүрүлдү.';
+$string['questionedit'] = 'Суроону түзөтүү';
+$string['questionlabel'] = 'Суроо';
+$string['questionlabel_help'] = 'Каттоо формасында колдонуучуга көрсөтүлүүчү текст, 255 белгиге чейин. Multilang тегдерине уруксат берилет.';
+$string['questionmovedown'] = 'Ылдый жылдыруу';
+$string['questionmoveup'] = 'Өйдө жылдыруу';
+$string['questionoptions'] = 'Варианттар';
+$string['questionoptions_help'] = 'Ар бир сапка бир вариант. Радиобаскычтар, ачылуучу тизме жана белгилөө кутучалары түрүндөгү суроолор үчүн гана колдонулат, калган түрлөрдө эске алынбайт.';
+$string['questionrequired'] = 'Милдеттүү';
+$string['questions'] = 'Каттоо суроолору';
+$string['questiontype'] = 'Суроонун түрү';
+$string['questiontype_help'] = 'Колдонуучулар суроого жооп бергенден кийин анын түрүн өзгөртүүгө болбойт.';
+$string['questiontypecheckbox'] = 'Белгилөө кутучалары';
+$string['questiontypecountry'] = 'Өлкө';
+$string['questiontyperadio'] = 'Радиобаскычтар';
+$string['questiontypeselect'] = 'Ачылуучу тизме';
+$string['questiontypetext'] = 'Кыска текст';
+$string['questiontypetextarea'] = 'Узун текст';
+$string['questionupdated'] = 'Суроо жаңыртылды.';
+$string['ratelimitip'] = 'IP дареги боюнча каттоо өзгөртүүлөрү';
+$string['ratelimitip_desc'] = '10 мүнөттүн ичинде бир IP дарегинен жасалган каттоо өзгөртүүлөрүнүн (катталуу же жокко чыгаруу) максималдуу саны.';
+$string['ratelimituser'] = 'Колдонуучу боюнча каттоо өзгөртүүлөрү';
+$string['ratelimituser_desc'] = '10 мүнөттүн ичинде бир колдонуучу жасаган каттоо өзгөртүүлөрүнүн (катталуу же жокко чыгаруу) максималдуу саны.';
+$string['register'] = 'Катталуу';
+$string['registerbutton'] = 'Каттоону аягына чыгаруу';
+$string['registration'] = 'Каттоо';
+$string['registrationattendedupdated'] = '{$a} үчүн катышты деген белги жаңыртылды.';
+$string['registrationcancelled'] = 'Сиздин каттооңуз жокко чыгарылды.';
+$string['registrationcancelledfor'] = '{$a} каттоосу жокко чыгарылды.';
+$string['registrationcloses'] = 'Каттоонун жабылышы';
+$string['registrationcloses_help'] = 'Катталуунун акыркы мөөнөтү. Ал иш-чара аяктагандан кечирээк болбошу керек. Өчүрүлгөн болсо, каттоо иш-чара аяктаганга чейин ачык бойдон калат.';
+$string['registrationcomplete'] = 'Сиз бул иш-чарага катталдыңыз.';
+$string['registrationneedsaccount'] = 'Катталуу үчүн Moodle аккаунту керек. Сайтта өз алдынча катталуу өчүрүлгөн, ошондуктан аккаунту бар адамдар гана катыша алышат.';
+$string['registrationopens'] = 'Каттоонун ачылышы';
+$string['registrationopens_help'] = 'Катталуунун биринчи мөөнөтү. Өчүрүлгөн болсо, нускасы иштетилгенден тартып каттоо ачык болот.';
+$string['registrationpromoted'] = '{$a} күтүү тизмесинен өткөрүлүп, курска жазылды.';
+$string['registrationquestions'] = 'Суроолор';
+$string['registrations'] = 'Каттоолор';
+$string['reminderhours'] = 'Эскертменин саны (саат)';
+$string['reminderhours_help'] = 'Катталган колдонуучуларга эскертмени иш-чара башталардан канча саат мурун жөнөтүү керек. Нөл болсо, эскертме өчүрүлөт.';
+$string['remindersandcalendar'] = 'Эскертмелер жана календарь';
+$string['resendmessage'] = 'Билдирүүнү кайра жөнөтүү';
+$string['role'] = 'Роль дайындоо';
+$string['sitecalendar'] = 'Сайттын календарында көрсөтүү';
+$string['sitecalendar_help'] = 'Иш-чараны сайттын календарында да жарыялайт, ошондо коноктор жана курска жазылбаган колдонуучулар аны көрө алышат.';
+$string['slug'] = 'Кирүү баракчасынын слагы';
+$string['slug_help'] = 'Кирүү баракчасынын дареги үчүн милдеттүү эмес кыска ат, мисалы spring-meetup. 3төн 100гө чейин кичине латын тамгаларын, цифраларды же дефистерди колдонуңуз. Ал сайтта уникалдуу болушу керек.';
+$string['slugtaken'] = 'Бул слагды башка иш-чара мурунтан эле колдонуп жатат.';
+$string['source'] = 'Булагы';
+$string['sourcemanager'] = 'Менеджер кошту';
+$string['sourceself'] = 'Өз алдынча каттоо';
+$string['status'] = 'Иш-чарага каттоого уруксат берүү';
+$string['status_help'] = 'Өчүрүлгөн болсо, эч ким бул иш-чарага каттала албайт жана кирүү баракчасы жашырылат.';
+$string['statuscancelled'] = 'Жокко чыгарылган';
+$string['statusclosed'] = 'Жабык';
+$string['statusfull'] = 'Орун калган жок';
+$string['statusnotyet'] = 'Азырынча ачыла элек';
+$string['statusopen'] = 'Ачык';
+$string['statuspast'] = 'Аяктаган';
+$string['statusregistered'] = 'Катталган';
+$string['statuswaiting'] = 'Күтүү тизмесинде';
+$string['summary'] = 'Кыскача баяндама';
+$string['summary_help'] = 'Иш-чаранын башкы бөлүгүндө жана карточкаларда көрсөтүлүүчү бир-эки сүйлөм. Multilang тегдерине уруксат берилет.';
+$string['tasksendreminders'] = 'Иш-чара эскертмелерин жөнөтүү';
+$string['timecancelled'] = 'Жокко чыгарылган убакыт';
+$string['timeconsented'] = 'Макулдук берилген убакыт';
+$string['timeend'] = 'Иш-чаранын аякташы';
+$string['timeregistered'] = 'Катталган убакыт';
+$string['timestart'] = 'Иш-чаранын башталышы';
+$string['timestart_help'] = 'Иш-чара башталуучу күн жана убакыт, иш-чаранын убакыт алкагында.';
+$string['timezoneeditor'] = 'Менин убакыт алкагым ({$a})';
+$string['viewregistrations'] = 'Каттоолорду көрүү';
+$string['visibility'] = 'Кирүү баракчасынын көрүнүүчүлүгү';
+$string['visibility_help'] = 'Жалпыга ачык: кирүү баракчасын каалаган адам көрө алат. Системага кирген колдонуучулар гана: коноктордон алгач системага кирүү суралат. Катталуу дайыма системага кирүүнү талап кылат.';
+$string['visibilityloggedin'] = 'Системага кирген колдонуучулар гана';
+$string['visibilitypublic'] = 'Жалпыга ачык';
+$string['waitingnotice'] = 'Сиз күтүү тизмесиндесиз. Орун бошосо, сиз автоматтык түрдө курска жазыласыз.';
+$string['waitlist'] = 'Күтүү тизмесин иштетүү';
+$string['waitlist_help'] = 'Бардык орундар ээленгенде жаңы каттоолор күтүү тизмесине кошулат. Кимдир бирөө каттоосун жокко чыгарганда тизмедеги биринчи адам ордун алат. Күтүү тизмеси жок болсо, иш-чарада орун калбаганда каттоо жабылат.';
+$string['waitlistjoined'] = 'Бул иш-чарада орун калган жок. Сиз күтүү тизмесиндесиз, орун бошосо курска жазыласыз.';
+$string['waitlistnotice'] = 'Бул иш-чарада орун калган жок. Катталсаңыз, күтүү тизмесине кошуласыз жана орун бошогондо курска жазыласыз.';
+$string['when'] = 'Качан';
+$string['where'] = 'Кайда';
+$string['yourdetails'] = 'Сиздин маалыматтарыңыз';

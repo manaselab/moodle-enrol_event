@@ -236,7 +236,7 @@ To override the template, copy it to `theme/manaselab/templates/enrol_event/land
 - **One instance per course.** Enforced by check then insert, with no database unique key, so two simultaneous adds could race.
 - **Friendly URL is a redirect.** `/enrol_event/<slug>` redirects to `view.php?e=<slug>`. The site calendar event, `.ics` files and messages still carry the `view.php` URL.
 - **Managers cannot register other people.** The registrations report has no "add registration" action. Managers can promote, cancel, resend and mark attended.
-- **English strings only.** Other languages are translated later with AMOS or customisation.
+- **Translations are machine-made.** The plugin ships Catalan (`ca`), Spanish (`es`), Russian (`ru`), Turkish (`tr`) and Kyrgyz (`ky`) next to English. They were produced with AI and checked only for keys and placeholders, so a native speaker should review them, Kyrgyz above all. English is the source: a new string goes to `lang/en` first and then to the other five files.
 - **No AMD module.** The copy button reuses core `core/copy_to_clipboard`.
 - **No theme SCSS.** Styling belongs to `theme_manaselab`, as a separate change.
 - **Course event visibility.** The course calendar event is seen only by enrolled users. Use "Show in the site calendar" so visitors see it on the front page.

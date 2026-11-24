@@ -1,0 +1,265 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'enrol_event', language 'ca'.
+ *
+ * @package    enrol_event
+ * @copyright  2026 Antoni Bertran
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aboutevent'] = 'Sobre aquest esdeveniment';
+$string['addtocalendar'] = 'Afegeix al calendari';
+$string['alreadyenrolled'] = 'Ja té accés a aquest espai.';
+$string['attended'] = 'Ha assistit';
+$string['attendedmark'] = 'Marca com a assistent';
+$string['attendedunmark'] = 'Treu la marca d\'assistència';
+$string['banner'] = 'Imatge de capçalera';
+$string['banner_help'] = 'Imatge que es mostra a la part superior de la pàgina de destinació. Si està buida, s\'utilitza la imatge de resum del curs.';
+$string['cachedef_ratelimit'] = 'Comptadors d\'intents d\'inscripció';
+$string['calendargoogle'] = 'Google Calendar';
+$string['calendarics'] = 'Descarrega el fitxer .ics';
+$string['calendaroutlook'] = 'Outlook a la web';
+$string['cancelconfirm'] = 'Vol cancel·lar la seva inscripció?';
+$string['cancelconfirmbutton'] = 'Confirma la cancel·lació';
+$string['cancelkeep'] = 'Mantén la meva inscripció';
+$string['cancelregistration'] = 'Cancel·la la meva inscripció';
+$string['cancelregistrationaction'] = 'Cancel·la la inscripció';
+$string['confirmationemail'] = 'Correu electrònic de confirmació';
+$string['confirmattended'] = 'Vol marcar {$a} com a assistent?';
+$string['confirmcancel'] = 'Vol cancel·lar la inscripció de {$a}? Si s\'allibera una plaça, la persona següent de la llista d\'espera hi passa.';
+$string['confirmpromote'] = 'Vol treure {$a} de la llista d\'espera i matricular l\'usuari, encara que l\'esdeveniment estigui ple?';
+$string['confirmresend'] = 'Vol tornar a enviar el missatge d\'inscripció a {$a}?';
+$string['confirmunattended'] = 'Vol treure la marca d\'assistència de {$a}?';
+$string['consent'] = 'He llegit l\'avís de privadesa i accepto el tractament de les meves dades per a aquest esdeveniment.';
+$string['copylandingurl'] = 'Copia';
+$string['defaultemailbody'] = '<p>Hola {firstname},</p><p>La seva inscripció a {eventname} està confirmada.</p><p>Data: {eventdate}</p><p>Lloc: {location}</p><p>Enllaç de la reunió: {meetingurl}</p><p>Si ja no pot assistir-hi, pot cancel·lar la inscripció aquí: {cancelurl}</p>';
+$string['defaultemailsubject'] = 'Inscripció confirmada: {eventname}';
+$string['defaultreminderhours'] = 'Hores de recordatori per defecte';
+$string['defaultreminderhours_desc'] = 'Hores abans de l\'inici de l\'esdeveniment en què s\'envia el recordatori. El zero desactiva el recordatori.';
+$string['defaultrole'] = 'Assignació de rol per defecte';
+$string['defaultrole_desc'] = 'Rol que s\'assigna als usuaris quan s\'inscriuen a un esdeveniment.';
+$string['description'] = 'Descripció';
+$string['description_help'] = 'Descripció completa de l\'esdeveniment, que es mostra a la pàgina de destinació. Si està buida, es mostra el resum del curs.';
+$string['emailbody'] = 'Cos del correu electrònic';
+$string['emailbody_help'] = 'Cos del missatge de confirmació. Marcadors de posició permesos: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['emailsubject'] = 'Assumpte del correu electrònic';
+$string['emailsubject_help'] = 'Assumpte del missatge de confirmació. Marcadors de posició permesos: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['entityregistration'] = 'Inscripció a l\'esdeveniment';
+$string['erroralreadyenrolled'] = 'Ja té accés a aquest espai.';
+$string['erroralreadyregistered'] = 'Ja està inscrit en aquest esdeveniment.';
+$string['errorcloseafterend'] = 'La inscripció no es pot tancar després que acabi l\'esdeveniment.';
+$string['errorclosebeforeopen'] = 'La inscripció s\'ha de tancar després que s\'obri.';
+$string['errorconsentrequired'] = 'Cal acceptar l\'avís de privadesa per inscriure\'s.';
+$string['errorendbeforestart'] = 'L\'esdeveniment ha d\'acabar després que comenci.';
+$string['erroreventfull'] = 'Aquest esdeveniment està ple.';
+$string['erroreventpast'] = 'Aquest esdeveniment ja ha acabat.';
+$string['errorinvalidanswer'] = 'Triï una resposta vàlida.';
+$string['errorinvalidmodality'] = 'Triï una modalitat vàlida.';
+$string['errorinvalidplaces'] = 'Introdueixi un nombre enter de places entre 0 i {$a}.';
+$string['errorinvalidreminderhours'] = 'Introdueixi un nombre enter d\'hores entre 0 i 9999.';
+$string['errorinvalidtimezone'] = 'Triï una zona horària vàlida.';
+$string['errorinvalidurl'] = 'Introdueixi un URL vàlid que comenci per http:// o https://.';
+$string['errorlockbusy'] = 'El sistema d\'inscripció està ocupat en aquest moment. Torni-ho a provar d\'aquí a una estona.';
+$string['errorloginrequired'] = 'Cal iniciar la sessió per inscriure\'s.';
+$string['errormissingtimes'] = 'Introdueixi l\'inici i la fi de l\'esdeveniment.';
+$string['errornotavailable'] = 'Aquest esdeveniment no té la inscripció oberta.';
+$string['errornotopenyet'] = 'La inscripció encara no s\'ha obert.';
+$string['errornotregistered'] = 'No està inscrit en aquest esdeveniment.';
+$string['errornotwaiting'] = 'Aquesta inscripció no és a la llista d\'espera.';
+$string['erroropenafterend'] = 'La inscripció s\'ha d\'obrir abans que acabi l\'esdeveniment.';
+$string['errorplaceholdersyntax'] = 'Les claus no estan equilibrades. Utilitzi marcadors de posició com {firstname} o elimini les claus.';
+$string['errorquestionduplicateoptions'] = 'Les opcions han de ser diferents entre elles.';
+$string['errorquestionlabel'] = 'Introdueixi el text de la pregunta.';
+$string['errorquestionnotfound'] = 'La pregunta no existeix.';
+$string['errorquestionoptions'] = 'Introdueixi almenys una opció, una per línia.';
+$string['errorquestionoptionslocked'] = 'Les opcions que ja tenen respostes no es poden eliminar ni canviar de nom. Falten: {$a}';
+$string['errorquestiontype'] = 'Triï un tipus de pregunta vàlid.';
+$string['errorquestiontypelocked'] = 'El tipus d\'una pregunta que ja té respostes no es pot canviar.';
+$string['errorratelimit'] = 'Massa intents d\'inscripció. Torni-ho a provar més tard.';
+$string['errorregistrationclosed'] = 'La inscripció està tancada.';
+$string['errorrequiredanswer'] = 'Aquesta pregunta és obligatòria.';
+$string['errortoolong'] = 'Introdueixi com a màxim {$a} caràcters.';
+$string['errorunknownplaceholder'] = 'Marcadors de posició desconeguts: {$a}';
+$string['event:config'] = 'Configura les instàncies d\'inscripció a esdeveniments';
+$string['event:manage'] = 'Gestiona les inscripcions a esdeveniments';
+$string['event:unenrol'] = 'Desmatricula usuaris de l\'esdeveniment';
+$string['event:unenrolself'] = 'Cancel·la la pròpia inscripció a l\'esdeveniment';
+$string['event:viewregistrations'] = 'Mostra les inscripcions a esdeveniments';
+$string['eventdetails'] = 'Detalls de l\'esdeveniment';
+$string['eventregistrationcancelled'] = 'Inscripció a l\'esdeveniment cancel·lada';
+$string['eventregistrationcancelleddesc'] = 'L\'usuari amb l\'identificador \'{$a->userid}\' ha cancel·lat la inscripció de l\'usuari amb l\'identificador \'{$a->relateduserid}\' a l\'esdeveniment de la instància de matriculació amb l\'identificador \'{$a->enrolid}\'.';
+$string['eventregistrationcreated'] = 'Inscripció a l\'esdeveniment creada';
+$string['eventregistrationcreateddesc'] = 'L\'usuari amb l\'identificador \'{$a->userid}\' ha inscrit l\'usuari amb l\'identificador \'{$a->relateduserid}\' a l\'esdeveniment de la instància de matriculació amb l\'identificador \'{$a->enrolid}\'.';
+$string['eventregistrationpromoted'] = 'Inscripció a l\'esdeveniment promoguda';
+$string['eventregistrationpromoteddesc'] = 'L\'usuari amb l\'identificador \'{$a->relateduserid}\' ha passat de la llista d\'espera als usuaris inscrits a l\'esdeveniment de la instància de matriculació amb l\'identificador \'{$a->enrolid}\'. Acció desencadenada per l\'usuari amb l\'identificador \'{$a->userid}\'.';
+$string['eventregistrationwaitlisted'] = 'Inscripció a l\'esdeveniment en llista d\'espera';
+$string['eventregistrationwaitlisteddesc'] = 'L\'usuari amb l\'identificador \'{$a->relateduserid}\' s\'ha afegit a la llista d\'espera de l\'esdeveniment de la instància de matriculació amb l\'identificador \'{$a->enrolid}\'.';
+$string['eventtimezone'] = 'Zona horària de l\'esdeveniment';
+$string['eventtimezone_help'] = 'Zona horària de l\'esdeveniment. L\'inici i la fi de l\'esdeveniment s\'introdueixen i es mostren en aquesta zona horària, sigui quina sigui la seva, i els visitants hi veuen l\'esdeveniment. Trieu-la abans d\'introduir les hores. Amb l\'opció per defecte, les hores són a la seva zona horària, i aquesta zona horària es desa amb l\'esdeveniment, de manera que l\'esdeveniment no es mou si més endavant canvia la zona horària del perfil. Les dates d\'obertura i tancament de la inscripció sempre utilitzen la seva zona horària.';
+$string['gotocourse'] = 'Vés al curs';
+$string['invalidslug'] = 'L\'àlies ha de tenir entre 3 i 100 caràcters: lletres minúscules, números i guionets.';
+$string['joinmeeting'] = 'Uneix-te a la reunió';
+$string['joinwaitlist'] = 'Apunta\'t a la llista d\'espera';
+$string['landingnotfound'] = 'Aquest esdeveniment no existeix o no està disponible.';
+$string['landingurl'] = 'URL de la pàgina de destinació';
+$string['landingurl_help'] = 'Adreça de la pàgina pública d\'aquest esdeveniment. Comparteixi-la perquè la gent es pugui inscriure. Utilitza l\'àlies quan l\'esdeveniment en té, i si no l\'identificador de la instància. Després de canviar l\'àlies, desi el formulari per actualitzar aquesta adreça.';
+$string['landingurlcopied'] = 'L\'URL de la pàgina de destinació s\'ha copiat al porta-retalls.';
+$string['location'] = 'Lloc';
+$string['location_help'] = 'Adreça o sala de l\'esdeveniment presencial. S\'admeten etiquetes multiidioma.';
+$string['managequestions'] = 'Gestiona les preguntes d\'inscripció';
+$string['maxplaces'] = 'Màxim de places';
+$string['maxplaces_help'] = 'Nombre de places disponibles. El zero significa sense límit.';
+$string['meetinglink'] = 'Enllaç de la reunió';
+$string['meetinglinkhidden'] = 'L\'enllaç de la reunió es mostra als usuaris inscrits.';
+$string['meetingurl'] = 'URL de la reunió en línia';
+$string['meetingurl_help'] = 'Enllaç a la reunió en línia. Només els usuaris inscrits el poden veure.';
+$string['messagecancelledbody'] = '<p>Hola {firstname},</p><p>La seva inscripció a {eventname} s\'ha cancel·lat.</p><p>Si vol tornar a inscriure\'s, vagi a la pàgina de l\'esdeveniment: {landingurl}</p>';
+$string['messagecancelledsubject'] = 'Inscripció cancel·lada: {eventname}';
+$string['messagenotsent'] = 'No s\'ha enviat el missatge a {$a}.';
+$string['messagepromotedbody'] = '<p>Hola {firstname},</p><p>S\'ha alliberat una plaça i ara està inscrit a {eventname}.</p><p>Data: {eventdate}</p><p>Lloc: {location}</p><p>Enllaç de la reunió: {meetingurl}</p><p>Si ja no pot assistir-hi, pot cancel·lar la inscripció aquí: {cancelurl}</p>';
+$string['messagepromotedsubject'] = 'Hi ha una plaça lliure per a vostè: {eventname}';
+$string['messageprovider:event_reminder'] = 'Recordatori de l\'esdeveniment';
+$string['messageprovider:registration_cancelled'] = 'Inscripció cancel·lada';
+$string['messageprovider:registration_confirmed'] = 'Inscripció confirmada';
+$string['messageprovider:registration_promoted'] = 'Passat de la llista d\'espera';
+$string['messageprovider:registration_waitlisted'] = 'Afegit a la llista d\'espera';
+$string['messagereminderbody'] = '<p>Hola {firstname},</p><p>Li recordem que {eventname} comença aviat.</p><p>Data: {eventdate}</p><p>Lloc: {location}</p><p>Enllaç de la reunió: {meetingurl}</p><p>Pàgina de l\'esdeveniment: {landingurl}</p><p>Si ja no pot assistir-hi, pot cancel·lar la inscripció aquí: {cancelurl}</p>';
+$string['messageremindersubject'] = 'Recordatori: {eventname}';
+$string['messageresent'] = 'El missatge s\'ha enviat a {$a}.';
+$string['messagewaitlistedbody'] = '<p>Hola {firstname},</p><p>{eventname} està ple i vostè és a la llista d\'espera. Serà matriculat i rebrà un avís si s\'allibera una plaça.</p><p>Data: {eventdate}</p><p>Pàgina de l\'esdeveniment: {landingurl}</p><p>Per sortir de la llista d\'espera, cancel·li la inscripció aquí: {cancelurl}</p>';
+$string['messagewaitlistedsubject'] = 'És a la llista d\'espera: {eventname}';
+$string['modality'] = 'Modalitat';
+$string['modalityhybrid'] = 'Híbrida';
+$string['modalityonline'] = 'En línia';
+$string['modalityonsite'] = 'Presencial';
+$string['noquestions'] = 'Aquest esdeveniment encara no té preguntes d\'inscripció.';
+$string['oneinstancepercourse'] = 'Un curs només pot tenir una instància d\'inscripció a esdeveniments.';
+$string['placesleft'] = 'Queden {$a->left} places de {$a->total}';
+$string['pluginname'] = 'Inscripció a esdeveniments';
+$string['pluginname_desc'] = 'El connector d\'inscripció a esdeveniments permet que els usuaris s\'apuntin a un esdeveniment mitjançant una pàgina de destinació pública. Els usuaris inscrits es matriculen al curs. Capacitat i llista d\'espera opcionals.';
+$string['privacy'] = 'Protecció de dades';
+$string['privacy:metadata:core_enrol'] = 'La matriculació de l\'usuari al curs es desa al sistema de matriculació.';
+$string['privacy:metadata:core_message'] = 'Les notificacions de confirmació, cancel·lació i recordatori s\'envien a l\'usuari amb el sistema de missatgeria.';
+$string['privacy:metadata:enrol_event'] = 'La configuració de les instàncies d\'inscripció a esdeveniments.';
+$string['privacy:metadata:enrol_event:usermodified'] = 'L\'identificador de l\'usuari que va modificar per última vegada la configuració de l\'esdeveniment.';
+$string['privacy:metadata:enrol_event_answer'] = 'Les respostes que un usuari ha donat a les preguntes d\'inscripció d\'un esdeveniment.';
+$string['privacy:metadata:enrol_event_answer:value'] = 'La resposta a una pregunta d\'inscripció.';
+$string['privacy:metadata:enrol_event_reg'] = 'Les inscripcions dels usuaris a esdeveniments.';
+$string['privacy:metadata:enrol_event_reg:attended'] = 'Si l\'usuari ha assistit a l\'esdeveniment.';
+$string['privacy:metadata:enrol_event_reg:source'] = 'Si l\'usuari s\'ha inscrit pel seu compte o l\'ha afegit un gestor.';
+$string['privacy:metadata:enrol_event_reg:status'] = 'Si l\'usuari està inscrit, a la llista d\'espera o amb la inscripció cancel·lada.';
+$string['privacy:metadata:enrol_event_reg:timecancelled'] = 'El moment en què es va cancel·lar la inscripció.';
+$string['privacy:metadata:enrol_event_reg:timeconsented'] = 'El moment en què l\'usuari va acceptar l\'avís de protecció de dades.';
+$string['privacy:metadata:enrol_event_reg:timecreated'] = 'El moment en què es va crear la inscripció.';
+$string['privacy:metadata:enrol_event_reg:timemodified'] = 'El moment en què es va modificar la inscripció per última vegada.';
+$string['privacy:metadata:enrol_event_reg:timeregistered'] = 'El moment en què l\'usuari va enviar per última vegada el formulari d\'inscripció.';
+$string['privacy:metadata:enrol_event_reg:timereminded'] = 'El moment en què es va enviar el recordatori a l\'usuari.';
+$string['privacy:metadata:enrol_event_reg:userid'] = 'L\'identificador de l\'usuari inscrit.';
+$string['privacynotice'] = 'Avís de protecció de dades';
+$string['privacynotice_help'] = 'Avís que es mostra al costat de la casella de consentiment del formulari d\'inscripció. S\'admeten etiquetes multiidioma.';
+$string['promote'] = 'Treu de la llista d\'espera';
+$string['questionadd'] = 'Afegeix una pregunta';
+$string['questionadded'] = 'S\'ha afegit la pregunta.';
+$string['questioncolumn'] = '{$a}';
+$string['questiondeleteconfirm'] = 'Vol suprimir la pregunta "{$a->label}"? També se suprimiran les {$a->answers} respostes que ja s\'hi han donat. Aquesta acció no es pot desfer.';
+$string['questiondeleted'] = 'S\'ha suprimit la pregunta.';
+$string['questionedit'] = 'Edita la pregunta';
+$string['questionlabel'] = 'Pregunta';
+$string['questionlabel_help'] = 'Text que es mostra a l\'usuari al formulari d\'inscripció, d\'un màxim de 255 caràcters. S\'admeten etiquetes multiidioma.';
+$string['questionmovedown'] = 'Mou avall';
+$string['questionmoveup'] = 'Mou amunt';
+$string['questionoptions'] = 'Opcions';
+$string['questionoptions_help'] = 'Una opció per línia. Només s\'utilitza en les preguntes de botons d\'opció, llista desplegable i caselles de selecció, i s\'ignora en els altres tipus.';
+$string['questionrequired'] = 'Obligatòria';
+$string['questions'] = 'Preguntes d\'inscripció';
+$string['questiontype'] = 'Tipus de pregunta';
+$string['questiontype_help'] = 'El tipus no es pot canviar un cop els usuaris han respost la pregunta.';
+$string['questiontypecheckbox'] = 'Caselles de selecció';
+$string['questiontypecountry'] = 'País';
+$string['questiontyperadio'] = 'Botons d\'opció';
+$string['questiontypeselect'] = 'Llista desplegable';
+$string['questiontypetext'] = 'Text curt';
+$string['questiontypetextarea'] = 'Text llarg';
+$string['questionupdated'] = 'S\'ha actualitzat la pregunta.';
+$string['ratelimitip'] = 'Canvis d\'inscripció per adreça IP';
+$string['ratelimitip_desc'] = 'Màxim de canvis d\'inscripció (inscriure\'s o cancel·lar) per adreça IP en 10 minuts.';
+$string['ratelimituser'] = 'Canvis d\'inscripció per usuari';
+$string['ratelimituser_desc'] = 'Màxim de canvis d\'inscripció (inscriure\'s o cancel·lar) per usuari en 10 minuts.';
+$string['register'] = 'Inscriu-m\'hi';
+$string['registerbutton'] = 'Completa la inscripció';
+$string['registration'] = 'Inscripció';
+$string['registrationattendedupdated'] = 'S\'ha actualitzat la marca d\'assistència de {$a}.';
+$string['registrationcancelled'] = 'La seva inscripció s\'ha cancel·lat.';
+$string['registrationcancelledfor'] = 'S\'ha cancel·lat la inscripció de {$a}.';
+$string['registrationcloses'] = 'Tancament de la inscripció';
+$string['registrationcloses_help'] = 'Darrer moment per inscriure\'s. No pot ser posterior a la fi de l\'esdeveniment. Si està desactivat, la inscripció roman oberta fins que acabi l\'esdeveniment.';
+$string['registrationcomplete'] = 'Està inscrit en aquest esdeveniment.';
+$string['registrationneedsaccount'] = 'Per inscriure\'s cal un compte de Moodle. L\'autoinscripció al lloc està desactivada, de manera que només es poden inscriure les persones que ja tenen un compte.';
+$string['registrationopens'] = 'Obertura de la inscripció';
+$string['registrationopens_help'] = 'Primer moment per inscriure\'s. Si està desactivat, la inscripció s\'obre tan bon punt s\'activa la instància.';
+$string['registrationpromoted'] = '{$a} ha passat de la llista d\'espera i s\'ha matriculat al curs.';
+$string['registrationquestions'] = 'Preguntes';
+$string['registrations'] = 'Inscripcions';
+$string['reminderhours'] = 'Hores de recordatori';
+$string['reminderhours_help'] = 'Hores abans de l\'inici de l\'esdeveniment en què s\'envia el recordatori als usuaris inscrits. El zero desactiva el recordatori.';
+$string['remindersandcalendar'] = 'Recordatoris i calendari';
+$string['resendmessage'] = 'Torna a enviar el missatge';
+$string['role'] = 'Assigna un rol';
+$string['sitecalendar'] = 'Mostra al calendari del lloc';
+$string['sitecalendar_help'] = 'Publica també l\'esdeveniment al calendari del lloc, de manera que els visitants i els usuaris no matriculats al curs el puguin veure.';
+$string['slug'] = 'Àlies de la pàgina de destinació';
+$string['slug_help'] = 'Nom curt opcional per a l\'adreça de la pàgina de destinació, per exemple spring-meetup. Utilitzi entre 3 i 100 lletres minúscules, números o guionets. Ha de ser únic al lloc.';
+$string['slugtaken'] = 'Aquest àlies ja l\'utilitza un altre esdeveniment.';
+$string['source'] = 'Origen';
+$string['sourcemanager'] = 'Afegit per un gestor';
+$string['sourceself'] = 'Autoinscripció';
+$string['status'] = 'Permet les inscripcions a esdeveniments';
+$string['status_help'] = 'Si està desactivat, ningú no es pot inscriure en aquest esdeveniment i la pàgina de destinació queda oculta.';
+$string['statuscancelled'] = 'Cancel·lada';
+$string['statusclosed'] = 'Tancada';
+$string['statusfull'] = 'Plena';
+$string['statusnotyet'] = 'Encara no oberta';
+$string['statusopen'] = 'Oberta';
+$string['statuspast'] = 'Passada';
+$string['statusregistered'] = 'Inscrit';
+$string['statuswaiting'] = 'A la llista d\'espera';
+$string['summary'] = 'Resum breu';
+$string['summary_help'] = 'Una o dues frases que es mostren a la capçalera de l\'esdeveniment i a les targetes. S\'admeten etiquetes multiidioma.';
+$string['tasksendreminders'] = 'Envia els recordatoris dels esdeveniments';
+$string['timecancelled'] = 'Cancel·lada el';
+$string['timeconsented'] = 'Consentiment donat el';
+$string['timeend'] = 'Fi de l\'esdeveniment';
+$string['timeregistered'] = 'Inscrit el';
+$string['timestart'] = 'Inici de l\'esdeveniment';
+$string['timestart_help'] = 'Data i hora en què comença l\'esdeveniment, a la zona horària de l\'esdeveniment.';
+$string['timezoneeditor'] = 'La meva zona horària ({$a})';
+$string['viewregistrations'] = 'Mostra les inscripcions';
+$string['visibility'] = 'Visibilitat de la pàgina de destinació';
+$string['visibility_help'] = 'Pública: qualsevol persona pot veure la pàgina de destinació. Només usuaris autenticats: es demana als visitants que iniciïn la sessió primer. Per inscriure\'s sempre cal haver iniciat la sessió.';
+$string['visibilityloggedin'] = 'Només usuaris autenticats';
+$string['visibilitypublic'] = 'Pública';
+$string['waitingnotice'] = 'És a la llista d\'espera. Serà matriculat automàticament si s\'allibera una plaça.';
+$string['waitlist'] = 'Activa la llista d\'espera';
+$string['waitlist_help'] = 'Quan totes les places estan ocupades, les noves inscripcions s\'afegeixen a una llista d\'espera. La primera persona de la llista obté la plaça quan algú cancel·la. Sense llista d\'espera, la inscripció es tanca quan l\'esdeveniment és ple.';
+$string['waitlistjoined'] = 'Aquest esdeveniment està ple. És a la llista d\'espera i serà matriculat si s\'allibera una plaça.';
+$string['waitlistnotice'] = 'Aquest esdeveniment està ple. Si s\'hi inscriu, s\'afegeix a la llista d\'espera i serà matriculat quan s\'alliberi una plaça.';
+$string['when'] = 'Quan';
+$string['where'] = 'On';
+$string['yourdetails'] = 'Les seves dades';

@@ -1,0 +1,265 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'enrol_event', language 'es'.
+ *
+ * @package    enrol_event
+ * @copyright  2026 Antoni Bertran
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aboutevent'] = 'Acerca de este evento';
+$string['addtocalendar'] = 'Añadir al calendario';
+$string['alreadyenrolled'] = 'Usted ya tiene acceso a este espacio.';
+$string['attended'] = 'Asistió';
+$string['attendedmark'] = 'Marcar como asistente';
+$string['attendedunmark'] = 'Quitar la marca de asistencia';
+$string['banner'] = 'Imagen de cabecera';
+$string['banner_help'] = 'Imagen que se muestra en la parte superior de la página de destino. Si está vacía, se utiliza la imagen de resumen del curso.';
+$string['cachedef_ratelimit'] = 'Contadores de intentos de inscripción';
+$string['calendargoogle'] = 'Google Calendar';
+$string['calendarics'] = 'Descargar archivo .ics';
+$string['calendaroutlook'] = 'Outlook en la web';
+$string['cancelconfirm'] = '¿Desea cancelar su inscripción?';
+$string['cancelconfirmbutton'] = 'Confirmar cancelación';
+$string['cancelkeep'] = 'Mantener mi inscripción';
+$string['cancelregistration'] = 'Cancelar mi inscripción';
+$string['cancelregistrationaction'] = 'Cancelar inscripción';
+$string['confirmationemail'] = 'Correo de confirmación';
+$string['confirmattended'] = '¿Marcar a {$a} como asistente?';
+$string['confirmcancel'] = '¿Cancelar la inscripción de {$a}? Si se libera una plaza, la siguiente persona de la lista de espera pasará a ocuparla.';
+$string['confirmpromote'] = '¿Sacar a {$a} de la lista de espera y matricular al usuario, aunque el evento esté completo?';
+$string['confirmresend'] = '¿Volver a enviar a {$a} el mensaje de inscripción?';
+$string['confirmunattended'] = '¿Quitar la marca de asistencia de {$a}?';
+$string['consent'] = 'He leído el aviso de privacidad y acepto el tratamiento de mis datos para este evento.';
+$string['copylandingurl'] = 'Copiar';
+$string['defaultemailbody'] = '<p>Hola {firstname}:</p><p>Su inscripción en {eventname} está confirmada.</p><p>Fecha: {eventdate}</p><p>Lugar: {location}</p><p>Enlace a la reunión: {meetingurl}</p><p>Si ya no puede asistir, puede cancelar su inscripción aquí: {cancelurl}</p>';
+$string['defaultemailsubject'] = 'Inscripción confirmada: {eventname}';
+$string['defaultreminderhours'] = 'Horas de recordatorio por defecto';
+$string['defaultreminderhours_desc'] = 'Horas antes del inicio del evento a las que se envía el recordatorio. Con cero se desactiva el recordatorio.';
+$string['defaultrole'] = 'Asignación de rol por defecto';
+$string['defaultrole_desc'] = 'Rol que se asigna a los usuarios cuando se inscriben en un evento.';
+$string['description'] = 'Descripción';
+$string['description_help'] = 'Descripción completa del evento, que se muestra en la página de destino. Si está vacía, se muestra el resumen del curso.';
+$string['emailbody'] = 'Cuerpo del correo';
+$string['emailbody_help'] = 'Cuerpo del mensaje de confirmación. Marcadores permitidos: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['emailsubject'] = 'Asunto del correo';
+$string['emailsubject_help'] = 'Asunto del mensaje de confirmación. Marcadores permitidos: {firstname}, {eventname}, {eventdate}, {location}, {meetingurl}, {cancelurl}.';
+$string['entityregistration'] = 'Inscripción en evento';
+$string['erroralreadyenrolled'] = 'Usted ya tiene acceso a este espacio.';
+$string['erroralreadyregistered'] = 'Usted ya está inscrito en este evento.';
+$string['errorcloseafterend'] = 'La inscripción no puede cerrarse después de que finalice el evento.';
+$string['errorclosebeforeopen'] = 'La inscripción debe cerrarse después de su apertura.';
+$string['errorconsentrequired'] = 'Debe aceptar el aviso de privacidad para inscribirse.';
+$string['errorendbeforestart'] = 'El evento debe finalizar después de su inicio.';
+$string['erroreventfull'] = 'Este evento está completo.';
+$string['erroreventpast'] = 'Este evento ya ha finalizado.';
+$string['errorinvalidanswer'] = 'Seleccione una respuesta válida.';
+$string['errorinvalidmodality'] = 'Seleccione una modalidad válida.';
+$string['errorinvalidplaces'] = 'Introduzca un número entero de plazas entre 0 y {$a}.';
+$string['errorinvalidreminderhours'] = 'Introduzca un número entero de horas entre 0 y 9999.';
+$string['errorinvalidtimezone'] = 'Seleccione una zona horaria válida.';
+$string['errorinvalidurl'] = 'Introduzca una URL válida que comience por http:// o https://.';
+$string['errorlockbusy'] = 'El sistema de inscripción está ocupado en este momento. Vuelva a intentarlo en unos instantes.';
+$string['errorloginrequired'] = 'Debe iniciar sesión para inscribirse.';
+$string['errormissingtimes'] = 'Introduzca el inicio y el fin del evento.';
+$string['errornotavailable'] = 'La inscripción a este evento no está abierta.';
+$string['errornotopenyet'] = 'La inscripción todavía no se ha abierto.';
+$string['errornotregistered'] = 'Usted no está inscrito en este evento.';
+$string['errornotwaiting'] = 'Esta inscripción no está en la lista de espera.';
+$string['erroropenafterend'] = 'La inscripción debe abrirse antes de que finalice el evento.';
+$string['errorplaceholdersyntax'] = 'Llaves desequilibradas. Utilice marcadores como {firstname} o elimine las llaves.';
+$string['errorquestionduplicateoptions'] = 'Las opciones deben ser distintas entre sí.';
+$string['errorquestionlabel'] = 'Introduzca el texto de la pregunta.';
+$string['errorquestionnotfound'] = 'La pregunta no existe.';
+$string['errorquestionoptions'] = 'Introduzca al menos una opción, una por línea.';
+$string['errorquestionoptionslocked'] = 'Las opciones que ya tienen respuestas no se pueden eliminar ni renombrar. Faltan: {$a}';
+$string['errorquestiontype'] = 'Seleccione un tipo de pregunta válido.';
+$string['errorquestiontypelocked'] = 'No se puede cambiar el tipo de una pregunta que ya tiene respuestas.';
+$string['errorratelimit'] = 'Demasiados intentos de inscripción. Vuelva a intentarlo más tarde.';
+$string['errorregistrationclosed'] = 'La inscripción está cerrada.';
+$string['errorrequiredanswer'] = 'Esta pregunta es obligatoria.';
+$string['errortoolong'] = 'Introduzca como máximo {$a} caracteres.';
+$string['errorunknownplaceholder'] = 'Marcadores desconocidos: {$a}';
+$string['event:config'] = 'Configurar instancias de inscripción en eventos';
+$string['event:manage'] = 'Gestionar inscripciones en eventos';
+$string['event:unenrol'] = 'Desmatricular usuarios del evento';
+$string['event:unenrolself'] = 'Cancelar la propia inscripción en el evento';
+$string['event:viewregistrations'] = 'Ver inscripciones en eventos';
+$string['eventdetails'] = 'Detalles del evento';
+$string['eventregistrationcancelled'] = 'Inscripción en evento cancelada';
+$string['eventregistrationcancelleddesc'] = 'El usuario con id \'{$a->userid}\' canceló la inscripción del usuario con id \'{$a->relateduserid}\' en el evento de la instancia de matriculación con id \'{$a->enrolid}\'.';
+$string['eventregistrationcreated'] = 'Inscripción en evento creada';
+$string['eventregistrationcreateddesc'] = 'El usuario con id \'{$a->userid}\' inscribió al usuario con id \'{$a->relateduserid}\' en el evento de la instancia de matriculación con id \'{$a->enrolid}\'.';
+$string['eventregistrationpromoted'] = 'Inscripción en evento promovida';
+$string['eventregistrationpromoteddesc'] = 'El usuario con id \'{$a->relateduserid}\' pasó de la lista de espera a los usuarios inscritos en el evento de la instancia de matriculación con id \'{$a->enrolid}\'. Acción realizada por el usuario con id \'{$a->userid}\'.';
+$string['eventregistrationwaitlisted'] = 'Inscripción en evento en lista de espera';
+$string['eventregistrationwaitlisteddesc'] = 'El usuario con id \'{$a->relateduserid}\' se incorporó a la lista de espera del evento de la instancia de matriculación con id \'{$a->enrolid}\'.';
+$string['eventtimezone'] = 'Zona horaria del evento';
+$string['eventtimezone_help'] = 'Zona horaria del evento. El inicio y el fin del evento se introducen y se muestran en esta zona horaria, sea cual sea la suya, y los visitantes ven el evento en ella. Selecciónela antes de introducir las horas. Con la opción por defecto, las horas se interpretan en su propia zona horaria, y esa zona horaria se guarda con el evento, de modo que el evento no se desplaza si más adelante cambia la zona horaria de su perfil. Las fechas de apertura y cierre de la inscripción siempre utilizan su propia zona horaria.';
+$string['gotocourse'] = 'Ir al curso';
+$string['invalidslug'] = 'El slug debe tener entre 3 y 100 caracteres: letras minúsculas, números y guiones.';
+$string['joinmeeting'] = 'Unirse a la reunión';
+$string['joinwaitlist'] = 'Unirse a la lista de espera';
+$string['landingnotfound'] = 'Este evento no existe o no está disponible.';
+$string['landingurl'] = 'URL de la página de destino';
+$string['landingurl_help'] = 'Dirección de la página pública de este evento. Compártala para que las personas puedan inscribirse. Utiliza el slug cuando el evento lo tiene; en caso contrario, utiliza el id de la instancia. Después de cambiar el slug, guarde el formulario para actualizar esta dirección.';
+$string['landingurlcopied'] = 'URL de la página de destino copiada al portapapeles.';
+$string['location'] = 'Lugar';
+$string['location_help'] = 'Dirección o sala del evento presencial. Se permiten etiquetas multilang.';
+$string['managequestions'] = 'Gestionar preguntas de inscripción';
+$string['maxplaces'] = 'Máximo de plazas';
+$string['maxplaces_help'] = 'Número de plazas disponibles. Cero significa ilimitado.';
+$string['meetinglink'] = 'Enlace a la reunión';
+$string['meetinglinkhidden'] = 'El enlace a la reunión se muestra a los usuarios inscritos.';
+$string['meetingurl'] = 'URL de la reunión en línea';
+$string['meetingurl_help'] = 'Enlace a la reunión en línea. Solo los usuarios inscritos pueden verlo.';
+$string['messagecancelledbody'] = '<p>Hola {firstname}:</p><p>Su inscripción en {eventname} ha sido cancelada.</p><p>Si desea volver a inscribirse, acceda a la página del evento: {landingurl}</p>';
+$string['messagecancelledsubject'] = 'Inscripción cancelada: {eventname}';
+$string['messagenotsent'] = 'No se envió el mensaje a {$a}.';
+$string['messagepromotedbody'] = '<p>Hola {firstname}:</p><p>Se ha liberado una plaza y ahora está inscrito en {eventname}.</p><p>Fecha: {eventdate}</p><p>Lugar: {location}</p><p>Enlace a la reunión: {meetingurl}</p><p>Si ya no puede asistir, puede cancelar su inscripción aquí: {cancelurl}</p>';
+$string['messagepromotedsubject'] = 'Hay una plaza libre para usted: {eventname}';
+$string['messageprovider:event_reminder'] = 'Recordatorio de evento';
+$string['messageprovider:registration_cancelled'] = 'Inscripción cancelada';
+$string['messageprovider:registration_confirmed'] = 'Inscripción confirmada';
+$string['messageprovider:registration_promoted'] = 'Pasó de la lista de espera';
+$string['messageprovider:registration_waitlisted'] = 'Añadido a la lista de espera';
+$string['messagereminderbody'] = '<p>Hola {firstname}:</p><p>Le recordamos que {eventname} comienza pronto.</p><p>Fecha: {eventdate}</p><p>Lugar: {location}</p><p>Enlace a la reunión: {meetingurl}</p><p>Página del evento: {landingurl}</p><p>Si ya no puede asistir, puede cancelar su inscripción aquí: {cancelurl}</p>';
+$string['messageremindersubject'] = 'Recordatorio: {eventname}';
+$string['messageresent'] = 'El mensaje se envió a {$a}.';
+$string['messagewaitlistedbody'] = '<p>Hola {firstname}:</p><p>{eventname} está completo y usted se encuentra en la lista de espera. Se le matriculará y se le avisará si queda una plaza libre.</p><p>Fecha: {eventdate}</p><p>Página del evento: {landingurl}</p><p>Para salir de la lista de espera, cancele su inscripción aquí: {cancelurl}</p>';
+$string['messagewaitlistedsubject'] = 'Se encuentra en la lista de espera: {eventname}';
+$string['modality'] = 'Modalidad';
+$string['modalityhybrid'] = 'Híbrida';
+$string['modalityonline'] = 'En línea';
+$string['modalityonsite'] = 'Presencial';
+$string['noquestions'] = 'Este evento todavía no tiene preguntas de inscripción.';
+$string['oneinstancepercourse'] = 'Un curso solo puede tener una instancia de inscripción en eventos.';
+$string['placesleft'] = 'Quedan {$a->left} de {$a->total} plazas';
+$string['pluginname'] = 'Inscripción en eventos';
+$string['pluginname_desc'] = 'El plugin de inscripción en eventos permite a los usuarios apuntarse a un evento mediante una página de destino pública. Los usuarios inscritos se matriculan en el curso. Admite aforo y lista de espera opcionales.';
+$string['privacy'] = 'Protección de datos';
+$string['privacy:metadata:core_enrol'] = 'El sistema de matriculación almacena la matrícula del usuario en el curso.';
+$string['privacy:metadata:core_message'] = 'Las notificaciones de confirmación, cancelación y recordatorio se envían al usuario mediante el sistema de mensajería.';
+$string['privacy:metadata:enrol_event'] = 'Los ajustes de las instancias de inscripción en eventos.';
+$string['privacy:metadata:enrol_event:usermodified'] = 'El ID del usuario que modificó por última vez los ajustes del evento.';
+$string['privacy:metadata:enrol_event_answer'] = 'Las respuestas que un usuario ha dado a las preguntas de inscripción de un evento.';
+$string['privacy:metadata:enrol_event_answer:value'] = 'La respuesta a una pregunta de inscripción.';
+$string['privacy:metadata:enrol_event_reg'] = 'Las inscripciones de los usuarios en eventos.';
+$string['privacy:metadata:enrol_event_reg:attended'] = 'Si el usuario asistió al evento.';
+$string['privacy:metadata:enrol_event_reg:source'] = 'Si el usuario se inscribió por sí mismo o fue añadido por un gestor.';
+$string['privacy:metadata:enrol_event_reg:status'] = 'Si el usuario está inscrito, en la lista de espera o con la inscripción cancelada.';
+$string['privacy:metadata:enrol_event_reg:timecancelled'] = 'El momento en que se canceló la inscripción.';
+$string['privacy:metadata:enrol_event_reg:timeconsented'] = 'El momento en que el usuario aceptó el aviso de protección de datos.';
+$string['privacy:metadata:enrol_event_reg:timecreated'] = 'El momento en que se creó la inscripción.';
+$string['privacy:metadata:enrol_event_reg:timemodified'] = 'El momento en que se modificó la inscripción por última vez.';
+$string['privacy:metadata:enrol_event_reg:timeregistered'] = 'El momento en que el usuario envió por última vez el formulario de inscripción.';
+$string['privacy:metadata:enrol_event_reg:timereminded'] = 'El momento en que se envió el recordatorio al usuario.';
+$string['privacy:metadata:enrol_event_reg:userid'] = 'El ID del usuario inscrito.';
+$string['privacynotice'] = 'Aviso de protección de datos';
+$string['privacynotice_help'] = 'Aviso que se muestra junto a la casilla de consentimiento en el formulario de inscripción. Se permiten etiquetas multilang.';
+$string['promote'] = 'Sacar de la lista de espera';
+$string['questionadd'] = 'Añadir pregunta';
+$string['questionadded'] = 'Pregunta añadida.';
+$string['questioncolumn'] = '{$a}';
+$string['questiondeleteconfirm'] = '¿Eliminar la pregunta "{$a->label}"? También se eliminarán las {$a->answers} respuestas que ya se han dado a esta pregunta. Esta acción no se puede deshacer.';
+$string['questiondeleted'] = 'Pregunta eliminada.';
+$string['questionedit'] = 'Editar pregunta';
+$string['questionlabel'] = 'Pregunta';
+$string['questionlabel_help'] = 'Texto que se muestra al usuario en el formulario de inscripción, hasta 255 caracteres. Se permiten etiquetas multilang.';
+$string['questionmovedown'] = 'Mover hacia abajo';
+$string['questionmoveup'] = 'Mover hacia arriba';
+$string['questionoptions'] = 'Opciones';
+$string['questionoptions_help'] = 'Una opción por línea. Solo se utiliza en preguntas de botones de opción, lista desplegable y casillas de verificación; se ignora en los demás tipos.';
+$string['questionrequired'] = 'Obligatoria';
+$string['questions'] = 'Preguntas de inscripción';
+$string['questiontype'] = 'Tipo de pregunta';
+$string['questiontype_help'] = 'El tipo no se puede cambiar una vez que los usuarios han respondido a la pregunta.';
+$string['questiontypecheckbox'] = 'Casillas de verificación';
+$string['questiontypecountry'] = 'País';
+$string['questiontyperadio'] = 'Botones de opción';
+$string['questiontypeselect'] = 'Lista desplegable';
+$string['questiontypetext'] = 'Texto corto';
+$string['questiontypetextarea'] = 'Texto largo';
+$string['questionupdated'] = 'Pregunta actualizada.';
+$string['ratelimitip'] = 'Cambios de inscripción por dirección IP';
+$string['ratelimitip_desc'] = 'Máximo de cambios de inscripción (inscribirse o cancelar) por dirección IP en 10 minutos.';
+$string['ratelimituser'] = 'Cambios de inscripción por usuario';
+$string['ratelimituser_desc'] = 'Máximo de cambios de inscripción (inscribirse o cancelar) por usuario en 10 minutos.';
+$string['register'] = 'Inscribirse';
+$string['registerbutton'] = 'Completar inscripción';
+$string['registration'] = 'Inscripción';
+$string['registrationattendedupdated'] = 'Se actualizó la marca de asistencia de {$a}.';
+$string['registrationcancelled'] = 'Su inscripción ha sido cancelada.';
+$string['registrationcancelledfor'] = 'Se canceló la inscripción de {$a}.';
+$string['registrationcloses'] = 'Cierre de la inscripción';
+$string['registrationcloses_help'] = 'Último momento para inscribirse. No puede ser posterior al fin del evento. Si está desactivado, la inscripción permanece abierta hasta que finalice el evento.';
+$string['registrationcomplete'] = 'Usted está inscrito en este evento.';
+$string['registrationneedsaccount'] = 'Para inscribirse se necesita una cuenta de Moodle. El auto-registro del sitio está desactivado, por lo que solo pueden inscribirse las personas que ya tienen una cuenta.';
+$string['registrationopens'] = 'Apertura de la inscripción';
+$string['registrationopens_help'] = 'Primer momento para inscribirse. Si está desactivado, la inscripción se abre en cuanto se habilita la instancia.';
+$string['registrationpromoted'] = '{$a} salió de la lista de espera y fue matriculado.';
+$string['registrationquestions'] = 'Preguntas';
+$string['registrations'] = 'Inscripciones';
+$string['reminderhours'] = 'Horas de recordatorio';
+$string['reminderhours_help'] = 'Horas antes del inicio del evento a las que se envía el recordatorio a los usuarios inscritos. Con cero se desactiva el recordatorio.';
+$string['remindersandcalendar'] = 'Recordatorios y calendario';
+$string['resendmessage'] = 'Volver a enviar el mensaje';
+$string['role'] = 'Asignar rol';
+$string['sitecalendar'] = 'Mostrar en el calendario del sitio';
+$string['sitecalendar_help'] = 'Publica también el evento en el calendario del sitio, de modo que los visitantes y los usuarios no matriculados en el curso puedan verlo.';
+$string['slug'] = 'Slug de la página de destino';
+$string['slug_help'] = 'Nombre corto opcional para la dirección de la página de destino, por ejemplo spring-meetup. Utilice de 3 a 100 letras minúsculas, números o guiones. Debe ser único en el sitio.';
+$string['slugtaken'] = 'Este slug ya lo utiliza otro evento.';
+$string['source'] = 'Origen';
+$string['sourcemanager'] = 'Añadido por un gestor';
+$string['sourceself'] = 'Auto-inscripción';
+$string['status'] = 'Permitir inscripciones en eventos';
+$string['status_help'] = 'Si está desactivado, nadie puede inscribirse en este evento y la página de destino queda oculta.';
+$string['statuscancelled'] = 'Cancelada';
+$string['statusclosed'] = 'Cerrada';
+$string['statusfull'] = 'Completo';
+$string['statusnotyet'] = 'Aún no abierta';
+$string['statusopen'] = 'Abierta';
+$string['statuspast'] = 'Finalizado';
+$string['statusregistered'] = 'Inscrito';
+$string['statuswaiting'] = 'En lista de espera';
+$string['summary'] = 'Resumen breve';
+$string['summary_help'] = 'Una o dos frases que se muestran en la cabecera del evento y en las tarjetas. Se permiten etiquetas multilang.';
+$string['tasksendreminders'] = 'Enviar recordatorios de eventos';
+$string['timecancelled'] = 'Cancelada el';
+$string['timeconsented'] = 'Consentimiento dado el';
+$string['timeend'] = 'Fin del evento';
+$string['timeregistered'] = 'Inscrito el';
+$string['timestart'] = 'Inicio del evento';
+$string['timestart_help'] = 'Fecha y hora de inicio del evento, en la zona horaria del evento.';
+$string['timezoneeditor'] = 'Mi zona horaria ({$a})';
+$string['viewregistrations'] = 'Ver inscripciones';
+$string['visibility'] = 'Visibilidad de la página de destino';
+$string['visibility_help'] = 'Pública: cualquier persona puede ver la página de destino. Solo usuarios con sesión iniciada: se solicita a los visitantes que inicien sesión primero. Para inscribirse siempre es necesario iniciar sesión.';
+$string['visibilityloggedin'] = 'Solo usuarios con sesión iniciada';
+$string['visibilitypublic'] = 'Pública';
+$string['waitingnotice'] = 'Usted se encuentra en la lista de espera. Se le matriculará automáticamente si queda una plaza libre.';
+$string['waitlist'] = 'Activar lista de espera';
+$string['waitlist_help'] = 'Cuando se han ocupado todas las plazas, las nuevas inscripciones pasan a una lista de espera. La primera persona de la lista obtiene la plaza cuando alguien cancela. Sin lista de espera, la inscripción se cierra cuando el evento está completo.';
+$string['waitlistjoined'] = 'Este evento está completo. Usted se encuentra en la lista de espera y se le matriculará si queda una plaza libre.';
+$string['waitlistnotice'] = 'Este evento está completo. Si se inscribe, pasará a la lista de espera y se le matriculará cuando quede una plaza libre.';
+$string['when'] = 'Cuándo';
+$string['where'] = 'Dónde';
+$string['yourdetails'] = 'Sus datos';

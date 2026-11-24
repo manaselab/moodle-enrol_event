@@ -37,5 +37,5 @@ First release (alpha). Requires Moodle 5.2 (branch 502). Supported: 5.2 only.
 - After registering the user returns to the landing page. The course calendar event links to the course page and the site event to the landing page.
 - Enable the plugin in Site administration > Plugins > Enrolments > Manage enrol plugins, then purge caches.
 - Reminders need cron.
-- Only English strings ship.
+- Strings ship in English, Catalan, Spanish, Russian, Turkish and Kyrgyz. The five translations are machine-made and not yet reviewed by native speakers.
 - The theme styling of the landing page is not included. See the README for the CSS classes.
