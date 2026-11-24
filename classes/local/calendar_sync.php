@@ -59,7 +59,6 @@ class calendar_sync {
         $enabled = (int) $instance->status === ENROL_INSTANCE_ENABLED;
         $common = [
             'name' => (string) $course->fullname,
-            'description' => self::description($row, $course),
             'format' => FORMAT_HTML,
             'timestart' => (int) $row->timestart,
             'timeduration' => max(0, (int) $row->timeend - (int) $row->timestart),
@@ -73,12 +72,20 @@ class calendar_sync {
         $courseid = self::apply(
             $row->calendareventid,
             $enabled,
-            $common + ['eventtype' => 'course', 'courseid' => (int) $course->id]
+            $common + [
+                'eventtype' => 'course',
+                'courseid' => (int) $course->id,
+                'description' => self::course_description($row, $course),
+            ]
         );
         $siteid = self::apply(
             $row->sitecalendareventid,
             $enabled && !empty($row->sitecalendar) && !empty($course->visible),
-            $common + ['eventtype' => 'site', 'courseid' => SITEID]
+            $common + [
+                'eventtype' => 'site',
+                'courseid' => SITEID,
+                'description' => self::site_description($row, $course),
+            ]
         );
 
         self::store_ids($row, $courseid, $siteid);
@@ -163,24 +170,49 @@ class calendar_sync {
     }
 
     /**
-     * Builds the event description: the summary and the link to the landing page.
+     * Builds the description of the course event: the summary and the link to the course page.
      *
-     * Core links an event that does not belong to an activity to the course page, so the landing page link goes here.
+     * The course page holds the contents, and the people who see this event are enrolled.
      *
      * @param stdClass $row enrol_event record
      * @param stdClass $course
      * @return string
      */
-    private static function description(stdClass $row, stdClass $course): string {
-        $html = '';
-        $summary = trim((string) $row->summary);
-        if ($summary !== '') {
-            $html .= \html_writer::tag('p', format_string($summary, true, ['context' => context_course::instance($course->id)]));
-        }
+    private static function course_description(stdClass $row, stdClass $course): string {
+        $url = new \moodle_url('/course/view.php', ['id' => $course->id]);
+        return self::summary_html($row, $course) . \html_writer::tag('p', \html_writer::link($url, $url->out(false)));
+    }
+
+    /**
+     * Builds the description of the site event: the summary and the link to the landing page.
+     *
+     * Visitors who see the site event are not enrolled, so the public landing page is the useful destination.
+     *
+     * @param stdClass $row enrol_event record
+     * @param stdClass $course
+     * @return string
+     */
+    private static function site_description(stdClass $row, stdClass $course): string {
+        $html = self::summary_html($row, $course);
         $url = enrol_get_plugin('event')->get_landing_url((int) $row->enrolid);
         if ($url) {
             $html .= \html_writer::tag('p', \html_writer::link($url, $url->out(false)));
         }
         return $html;
+    }
+
+    /**
+     * Returns the summary of the event as a paragraph, or an empty string.
+     *
+     * @param stdClass $row enrol_event record
+     * @param stdClass $course
+     * @return string
+     */
+    private static function summary_html(stdClass $row, stdClass $course): string {
+        $summary = trim((string) $row->summary);
+        if ($summary === '') {
+            return '';
+        }
+        return \html_writer::tag('p', format_string($summary, true, ['context' => context_course::instance($course->id)]));
     }
 }

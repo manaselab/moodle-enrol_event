@@ -111,11 +111,12 @@ final class calendar_sync_test extends \advanced_testcase {
             $this->assertEquals(0, $event->modulename);
             $this->assertEquals(1, $event->visible);
             $this->assertStringContainsString('Short summary', $event->description);
-            $this->assertStringContainsString(
-                enrol_get_plugin('event')->get_landing_url((int) $instance->id)->out(false),
-                $event->description
-            );
         }
+        $this->assertStringContainsString(
+            enrol_get_plugin('event')->get_landing_url((int) $instance->id)->out(false),
+            $events['site']->description
+        );
+        $this->assertStringContainsString('/course/view.php?id=' . $course->id, $events['course']->description);
     }
 
     public function test_duration_is_the_difference_between_end_and_start(): void {
@@ -161,12 +162,18 @@ final class calendar_sync_test extends \advanced_testcase {
         }
     }
 
-    public function test_slug_change_updates_the_link_in_the_description(): void {
+    public function test_course_event_links_to_the_course_page_and_site_event_to_the_landing_page(): void {
         $instance = $this->create_instance();
         enrol_get_plugin('event')->update_instance($instance, (object) ['slug' => 'my-event']);
 
         foreach ($this->events($instance) as $event) {
-            $this->assertStringContainsString('view.php?e=my-event', $event->description);
+            if ($event->eventtype === 'site') {
+                $this->assertStringContainsString('view.php?e=my-event', $event->description);
+                $this->assertStringNotContainsString('/course/view.php', $event->description);
+            } else {
+                $this->assertStringContainsString('/course/view.php?id=' . $instance->courseid, $event->description);
+                $this->assertStringNotContainsString('view.php?e=', $event->description);
+            }
         }
     }
 

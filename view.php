@@ -114,12 +114,7 @@ if ($register && $userid) {
                 if ((int) $reg->status === event_status::REG_WAITING) {
                     redirect($url, get_string('waitlistjoined', 'enrol_event'), null, notification::NOTIFY_INFO);
                 }
-                redirect(
-                    new moodle_url('/course/view.php', ['id' => $course->id]),
-                    get_string('registrationcomplete', 'enrol_event'),
-                    null,
-                    notification::NOTIFY_SUCCESS
-                );
+                redirect($url, get_string('registrationcomplete', 'enrol_event'), null, notification::NOTIFY_SUCCESS);
             } catch (registration_exception $e) {
                 $message = $e->getMessage();
                 $form = null;
