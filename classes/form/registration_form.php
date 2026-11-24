@@ -34,6 +34,9 @@ class registration_form extends \moodleform {
     /** @var string Prefix of the answer elements, followed by the question id. */
     public const ANSWER_PREFIX = 'q_';
 
+    /** @var string Bootstrap line break for the flex-wrap container of a group: one option per row. */
+    private const OPTION_BREAK = '<div class="w-100"></div>';
+
     /**
      * Form definition.
      *
@@ -181,7 +184,7 @@ class registration_form extends \moodleform {
             $optionlabel = question_manager::format_text($option, $context);
             $radios[] = $this->_form->createElement('radio', $name, '', $optionlabel, $option);
         }
-        $this->_form->addGroup($radios, self::group_name((int) $question->id), $label, ['<br>'], false);
+        $this->_form->addGroup($radios, self::group_name((int) $question->id), $label, [self::OPTION_BREAK], false);
         $this->_form->setType($name, PARAM_RAW);
     }
 
@@ -207,7 +210,7 @@ class registration_form extends \moodleform {
                 ['', $option]
             );
         }
-        $this->_form->addGroup($boxes, self::group_name((int) $question->id), $label, ['<br>'], false);
+        $this->_form->addGroup($boxes, self::group_name((int) $question->id), $label, [self::OPTION_BREAK], false);
         $this->_form->setType($name, PARAM_RAW);
     }
 
