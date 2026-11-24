@@ -600,6 +600,103 @@ final class lib_test extends \advanced_testcase {
         $this->assertStringContainsString('registrations.php?enrolid=' . $instance->id, $html);
     }
 
+    /**
+     * Returns the slug shown by the form of a new instance, or of an existing one.
+     *
+     * @param \stdClass $instance
+     * @return string
+     */
+    private function displayed_slug(\stdClass $instance): string {
+        $_POST = [];
+        $form = $this->build_instance_form($instance);
+        $mform = (new \ReflectionProperty(\moodleform::class, '_form'))->getValue($form);
+        return (string) $mform->getElement('slug')->getValue();
+    }
+
+    public function test_add_form_suggests_a_slug_from_the_course_short_name(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['shortname' => 'Jornada Pedagògica 27']);
+
+        $instance = (object) ['id' => null, 'courseid' => $course->id, 'roleid' => 5];
+        $this->assertSame('jornada-pedagogica-27', $this->displayed_slug($instance));
+    }
+
+    public function test_add_form_does_not_suggest_a_slug_without_a_valid_one(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['shortname' => '!!']);
+
+        $this->assertSame('', $this->displayed_slug((object) ['id' => null, 'courseid' => $course->id, 'roleid' => 5]));
+    }
+
+    public function test_edit_form_does_not_prefill_an_empty_slug(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['shortname' => 'springmeetup']);
+        $instance = $this->generator()->create_instance(['courseid' => $course->id]);
+
+        $record = $DB->get_record('enrol', ['id' => $instance->id], '*', MUST_EXIST);
+        $this->assertSame('', $this->displayed_slug($record));
+    }
+
+    public function test_cleared_suggested_slug_is_stored_as_null(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['shortname' => 'springmeetup']);
+        $instance = $this->generator()->create_instance(['courseid' => $course->id, 'slug' => '']);
+
+        $this->assertNull($DB->get_field('enrol_event', 'slug', ['enrolid' => $instance->id]));
+    }
+
+    /**
+     * Renders the instance form of a new instance.
+     *
+     * @return string
+     */
+    private function render_add_form(): string {
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $_POST = [];
+        return $this->build_instance_form((object) ['id' => null, 'courseid' => $course->id, 'roleid' => 5])->render();
+    }
+
+    public function test_form_warns_when_self_registration_is_disabled(): void {
+        $this->resetAfterTest();
+        set_config('registerauth', '');
+
+        $html = $this->render_add_form();
+        $this->assertStringContainsString(get_string('registrationneedsaccount', 'enrol_event'), $html);
+        // The CLI renderer used by PHPUnit wraps warning notifications in "!!".
+        $this->assertStringContainsString('!! ' . get_string('registrationneedsaccount', 'enrol_event'), $html);
+    }
+
+    public function test_form_does_not_warn_when_self_registration_is_enabled(): void {
+        $this->resetAfterTest();
+        set_config('registerauth', 'email');
+
+        $this->assertStringNotContainsString(
+            get_string('registrationneedsaccount', 'enrol_event'),
+            $this->render_add_form()
+        );
+    }
+
+    public function test_warning_also_shows_on_the_edit_form_and_does_not_block_saving(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('registerauth', '');
+        $course = $this->getDataGenerator()->create_course();
+        $instance = $this->generator()->create_instance(['courseid' => $course->id]);
+        $_POST = [];
+
+        $form = $this->build_instance_form($DB->get_record('enrol', ['id' => $instance->id], '*', MUST_EXIST));
+        $this->assertStringContainsString(get_string('registrationneedsaccount', 'enrol_event'), $form->render());
+        $this->assertNotEmpty($DB->get_record('enrol_event', ['enrolid' => $instance->id]));
+    }
+
     public function test_every_string_used_by_the_plugin_exists(): void {
         $dir = \core_component::get_component_directory('enrol_event');
         $files = [$dir . '/lib.php', $dir . '/settings.php', $dir . '/questions.php', $dir . '/registrations.php'];

@@ -26,6 +26,7 @@ use enrol_event\local\calendar_sync;
 use enrol_event\local\cleanup;
 use enrol_event\local\landing_access;
 use enrol_event\local\landing_locator;
+use enrol_event\local\slug_suggester;
 use enrol_event\local\waitlist_manager;
 
 /**
@@ -449,11 +450,48 @@ class enrol_event_plugin extends enrol_plugin {
     public function edit_instance_form($instance, MoodleQuickForm $mform, $context) {
         $instance = $this->prepare_form_instance($instance, $context);
 
+        $this->add_registration_account_notice($mform);
         $this->add_general_elements($mform, $instance, $context);
         $this->add_event_elements($mform, $instance, $context);
         $this->add_registration_elements($mform);
         $this->add_privacy_and_email_elements($mform, $context);
         $this->add_reminder_elements($mform);
+    }
+
+    /**
+     * Pre-fills the slug of a new instance with a suggestion from the course short name.
+     *
+     * @param MoodleQuickForm $mform
+     * @param stdClass $instance
+     * @return void
+     */
+    private function suggest_slug(MoodleQuickForm $mform, stdClass $instance): void {
+        if (!empty($instance->id) || empty($instance->courseid)) {
+            return;
+        }
+        $suggestion = slug_suggester::suggest(get_course($instance->courseid)->shortname);
+        if ($suggestion !== '') {
+            $mform->setDefault('slug', $suggestion);
+        }
+    }
+
+    /**
+     * Warns that registering needs a Moodle account when site self-registration is off.
+     *
+     * @param MoodleQuickForm $mform
+     * @return void
+     */
+    private function add_registration_account_notice(MoodleQuickForm $mform): void {
+        global $CFG, $OUTPUT;
+
+        if (!empty($CFG->registerauth)) {
+            return;
+        }
+        $notice = $OUTPUT->notification(
+            get_string('registrationneedsaccount', 'enrol_event'),
+            \core\output\notification::NOTIFY_WARNING
+        );
+        $mform->addElement('html', $notice);
     }
 
     /**
@@ -522,6 +560,7 @@ class enrol_event_plugin extends enrol_plugin {
         $mform->addElement('text', 'slug', get_string('slug', 'enrol_event'), ['size' => '40', 'maxlength' => '100']);
         $mform->setType('slug', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('slug', 'slug', 'enrol_event');
+        $this->suggest_slug($mform, $instance);
 
         if (!empty($instance->id)) {
             $this->add_landing_url_element($mform, (int) $instance->id);

@@ -211,6 +211,7 @@ $string['registrationcancelledfor'] = 'The registration of {$a} was cancelled.';
 $string['registrationcloses'] = 'Registration closes';
 $string['registrationcloses_help'] = 'Last moment to register. It must not be later than the end of the event. Disabled means registration stays open until the event ends.';
 $string['registrationcomplete'] = 'You are registered for this event.';
+$string['registrationneedsaccount'] = 'Registering requires a Moodle account. Site self-registration is disabled, so only people who already have an account can register.';
 $string['registrationopens'] = 'Registration opens';
 $string['registrationopens_help'] = 'First moment to register. Disabled means registration is open as soon as the instance is enabled.';
 $string['registrationpromoted'] = '{$a} was moved from the waiting list and enrolled.';
