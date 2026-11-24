@@ -55,6 +55,7 @@ class enrol_event_generator extends component_generator_base {
             $record['timeend'] = $record['timestart'] + HOURSECS;
         }
 
+        \core\plugininfo\enrol::enable_plugin('event', 1);
         $plugin = enrol_get_plugin('event');
         $enrolid = $plugin->add_instance($course, $record);
 

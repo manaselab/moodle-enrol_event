@@ -211,9 +211,10 @@ final class lib_test extends \advanced_testcase {
      * @return \enrol_instance_edit_form
      */
     private function build_instance_form(\stdClass $instance): \enrol_instance_edit_form {
-        global $CFG;
+        global $CFG, $PAGE;
         require_once($CFG->dirroot . '/enrol/editinstance_form.php');
 
+        $PAGE->set_url('/enrol/editinstance.php');
         $context = \context_course::instance($instance->courseid);
         return new \enrol_instance_edit_form(null, [
             $instance, enrol_get_plugin('event'), $context, 'event', '/enrol/instances.php',
