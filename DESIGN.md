@@ -1,6 +1,6 @@
 # enrol_event design
 
-Status: approved and implemented. Phases 1 to 14 are done (phase 14 is the README, CHANGES and demo guide). Phase 15 (friendly slug route) is not implemented: `view.php?e=<slug>` is the only slug URL. Where the code differs from this text, the code and the README win. Known differences: events and observers are used instead of the hooks in `db/hooks.php` (none exists), the cancel link is `cancel.php?enrolid=<instanceid>` (not a registration id), `ics.php` does not use `NO_MOODLE_COOKIES`, the landing page shows the event timezone (decision 9, not the browser timezone), the slug is not suggested from the course short name, and the user deletion hook is not implemented.
+Status: approved and implemented. Phases 1 to 15 are done (phase 14 is the README, CHANGES and demo guide, phase 15 is the friendly slug route `/enrol_event/<slug>`, a redirect to `view.php?e=<slug>`; calendar, `.ics` and messages keep the `view.php` URL). Where the code differs from this text, the code and the README win. Known differences: events and observers are used instead of the hooks in `db/hooks.php` (none exists), the cancel link is `cancel.php?enrolid=<instanceid>` (not a registration id), `ics.php` does not use `NO_MOODLE_COOKIES`, the landing page shows the event timezone (decision 9, not the browser timezone), the slug is not suggested from the course short name, and the user deletion hook is not implemented.
 
 Keywords MUST, MUST NOT, SHOULD, MAY follow RFC 2119.
 
@@ -303,7 +303,7 @@ Cost: a user reading the email on a phone without a session logs in first. Accep
 
 Decision: optional per-instance slug, unique site-wide, validated `[a-z0-9-]{3,100}`, suggested from the course short name. URL `view.php?e=<slug>`, which needs no web server change. `view.php?id=<enrolid>` always works.
 
-Later: a router route `/enrol_event/{slug}` (served as `/r.php/enrol_event/{slug}` until `routerconfigured` is on) that redirects to `view.php`. Not in v1 because the site may not have the router rewrite configured.
+Implemented in phase 15 (`classes/route/controller/landing.php`): a router route `/enrol_event/{slug}` (served as `/r.php/enrol_event/{slug}` until `routerconfigured` is on) that redirects to `view.php`. It does not rely on the rewrite: the `/r.php` form always works.
 
 ### 5.7 Calendar sync
 

@@ -100,8 +100,11 @@ Two URLs, same page:
 
 - `/enrol/event/view.php?id=<instanceid>`
 - `/enrol/event/view.php?e=<slug>`
+- `/r.php/enrol_event/<slug>` (friendly, needs a slug). It becomes `/enrol_event/<slug>` when the site has `$CFG->routerconfigured = true` and the web server rewrites unknown paths to the router.
 
-The Landing page URL field of the instance form shows the one to share. It uses the slug when there is one.
+The friendly URL redirects (302) to `view.php?e=<slug>`. It never looks the event up, so it does not reveal which slugs exist: `view.php` decides, and shows "not found" for unknown, disabled or hidden events. A slug that is not 3 to 100 lowercase letters, numbers or hyphens gives a 404.
+
+The Landing page URL field of the instance form shows the one to share. It shows the friendly URL when there is a slug, else `view.php?id=<instanceid>`. Calendar event descriptions, `.ics` files and messages keep the `view.php` URL.
 
 Who sees it:
 
@@ -230,7 +233,7 @@ To override the template, copy it to `theme/manaselab/templates/enrol_event/land
 - **No profile field mapping.** A question cannot fill a profile field such as `university`. The plugin does not ask for `university` or `communityrole`.
 - **Attendance is a manual flag.** No link to attendance or completion.
 - **One instance per course.** Enforced by check then insert, with no database unique key, so two simultaneous adds could race.
-- **No friendly slug route.** `view.php?e=<slug>` is the only slug URL. The `/enrol_event/<slug>` router route is not implemented.
+- **Friendly URL is a redirect.** `/enrol_event/<slug>` redirects to `view.php?e=<slug>`. Calendar events, `.ics` files and messages still carry the `view.php` URL.
 - **Managers cannot register other people.** The registrations report has no "add registration" action. Managers can promote, cancel, resend and mark attended.
 - **English strings only.** Other languages are translated later with AMOS or customisation.
 - **No AMD module.** The copy button reuses core `core/copy_to_clipboard`.
@@ -268,6 +271,7 @@ Requires dev dependencies (`composer install` without `--no-dev`).
 - **The method is not in "Add method".** Enable the plugin in Manage enrol plugins.
 - **New pages or settings do not show after install or upgrade.** Purge all caches.
 - **Visitors are sent to login on a public event.** The site has `forcelogin` on, or the instance visibility is "Logged-in users only".
+- **`/r.php/enrol_event/<slug>` gives a router 404.** Purge all caches once after installing or upgrading: the router keeps its route list in the `routes` cache.
 - **Landing page says not found.** The instance is disabled, the course is hidden, or the URL has the wrong id or slug.
 - **No reminders.** Check cron and the scheduled task "Send event reminders". Reminder hours must be above 0 and the event must start within that many hours. Each user gets one.
 - **"Registration is busy right now".** Another registration holds the lock for that instance. Retry.
