@@ -1,6 +1,6 @@
 # enrol_event design
 
-Status: draft for review. No code is written until this document is approved.
+Status: approved and implemented. Phases 1 to 14 are done (phase 14 is the README, CHANGES and demo guide). Phase 15 (friendly slug route) is not implemented: `view.php?e=<slug>` is the only slug URL. Where the code differs from this text, the code and the README win. Known differences: events and observers are used instead of the hooks in `db/hooks.php` (none exists), the cancel link is `cancel.php?enrolid=<instanceid>` (not a registration id), `ics.php` does not use `NO_MOODLE_COOKIES`, the landing page shows the event timezone (decision 9, not the browser timezone), the slug is not suggested from the course short name, and the user deletion hook is not implemented.
 
 Keywords MUST, MUST NOT, SHOULD, MAY follow RFC 2119.
 
