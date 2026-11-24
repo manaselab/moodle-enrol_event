@@ -36,5 +36,5 @@ First release (alpha). Requires Moodle 5.2 (branch 502). Supported: 5.2 only.
 - Registration requires an account. Visitors without one need self-registration enabled on the site.
 - Enable the plugin in Site administration > Plugins > Enrolments > Manage enrol plugins, then purge caches.
 - Reminders need cron.
-- Only English strings ship. The friendly slug route (`/enrol_event/<slug>`) is not implemented. Use `view.php?e=<slug>`.
+- Only English strings ship.
 - The theme styling of the landing page is not included. See the README for the CSS classes.
