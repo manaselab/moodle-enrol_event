@@ -137,7 +137,7 @@ final class ics_generator_test extends \advanced_testcase {
         $this->resetAfterTest();
         $landing = $this->create_landing();
 
-        $unfolded = str_replace("\r\n ", '', ics_generator::for_landing($landing, true));
+        $unfolded = str_replace("\r\n ", '', ics_generator::for_registered($landing));
         $this->assertStringContainsString('secret-room', $unfolded);
     }
 
@@ -146,8 +146,8 @@ final class ics_generator_test extends \advanced_testcase {
         $landing = $this->create_landing(['modality' => \enrol_event_plugin::MODALITY_ONLINE]);
 
         $this->assertStringNotContainsString('LOCATION', ics_generator::for_landing($landing));
-        $this->assertStringNotContainsString('Main hall', ics_generator::for_landing($landing, true));
-        $withmeeting = ics_generator::for_landing($landing, true);
+        $this->assertStringNotContainsString('Main hall', ics_generator::for_registered($landing));
+        $withmeeting = ics_generator::for_registered($landing);
         $this->assertStringContainsString('LOCATION:https://meet.example.com/secret-room', $withmeeting);
     }
 

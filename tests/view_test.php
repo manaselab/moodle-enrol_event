@@ -26,12 +26,14 @@ namespace enrol_event;
  * @coversNothing
  */
 final class view_test extends \advanced_testcase {
+    // phpcs:disable moodle.Commenting.ValidTags.Invalid
     /**
      * Runs view.php.
      *
      * @param array $get query parameters
      * @param array|null $post raw POST data, null for a GET request
      * @return string the output
+     * @SuppressWarnings(PHPMD.UnusedLocalVariable) the script reads the Moodle globals from the calling scope
      */
     private function run_view(array $get, ?array $post = null): string {
         // The script expects the Moodle globals, as when it runs at the top level.
@@ -50,6 +52,7 @@ final class view_test extends \advanced_testcase {
         }
         return $output;
     }
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
 
     #[\Override]
     protected function setUp(): void {
@@ -152,7 +155,7 @@ final class view_test extends \advanced_testcase {
     }
 
     public function test_the_form_is_reachable_by_slug(): void {
-        $instance = $this->create_event(['slug' => 'spring-meetup']);
+        $this->create_event(['slug' => 'spring-meetup']);
         $this->setUser($this->getDataGenerator()->create_user());
         $output = $this->run_view(['e' => 'spring-meetup', 'register' => 1]);
         $this->assertStringContainsString('name="consent"', $output);

@@ -18,9 +18,7 @@ namespace enrol_event\local;
 
 use context_course;
 use core\message\message;
-use core_date;
 use core_user;
-use moodle_url;
 use stdClass;
 
 /**
@@ -71,9 +69,6 @@ class notifier {
     /** @var string[] Messages that carry the calendar file. */
     private const WITH_ICS = [self::CONFIRMED, self::PROMOTED];
 
-    /** @var string[] Placeholders that are links. */
-    private const URLS = ['meetingurl', 'cancelurl', 'landingurl'];
-
     /**
      * Sends a message about a registration.
      *
@@ -110,82 +105,6 @@ class notifier {
     }
 
     /**
-     * Returns the values of the placeholders for a recipient, as plain text.
-     *
-     * Call it with the language of the recipient forced, see {@see self::send()}.
-     *
-     * @param stdClass $landing see {@see landing_locator::find()}
-     * @param stdClass $user recipient
-     * @param bool $registered whether the recipient holds a place, the only case where the meeting URL is given
-     * @return string[] placeholder name => value
-     */
-    public static function get_values(stdClass $landing, stdClass $user, bool $registered): array {
-        $event = $landing->event;
-        $meeting = trim((string) $event->meetingurl);
-        $hasmeeting = $registered && $meeting !== '' && (int) $event->modality !== \enrol_event_plugin::MODALITY_ONSITE;
-
-        return [
-            'firstname' => (string) $user->firstname,
-            'eventname' => calendar_links::title($landing),
-            'eventdate' => self::format_date($event, $user),
-            'location' => calendar_links::location($landing, false),
-            'meetingurl' => $hasmeeting ? $meeting : '',
-            'cancelurl' => (new moodle_url('/enrol/event/cancel.php', ['enrolid' => $landing->instance->id]))->out(false),
-            'landingurl' => calendar_links::landing_url($landing),
-        ];
-    }
-
-    /**
-     * Replaces the placeholders of a text. Unknown ones are left as they are.
-     *
-     * With HTML, a paragraph made only of a label and an empty placeholder is removed.
-     *
-     * @param string $text
-     * @param string[] $values placeholder name => plain text value
-     * @param bool $html true when $text is HTML: values are escaped
-     * @param bool $links with $html, whether the URLs become anchors
-     * @return string
-     */
-    public static function render(string $text, array $values, bool $html, bool $links = true): string {
-        if ($html) {
-            // A paragraph that is only a label and an empty placeholder, such as "Location: {location}", is dropped.
-            foreach (array_keys($values, '', true) as $name) {
-                $text = preg_replace('#<p>[^<{}]*\{' . preg_quote($name, '#') . '\}\s*</p>#u', '', $text);
-            }
-        }
-        return preg_replace_callback('/\{([a-z]+)\}/', static function (array $match) use ($values, $html, $links): string {
-            if (!array_key_exists($match[1], $values)) {
-                return $match[0];
-            }
-            $value = $values[$match[1]];
-            if (!$html) {
-                return $value;
-            }
-            $escaped = s($value);
-            if ($links && $value !== '' && in_array($match[1], self::URLS, true)) {
-                return '<a href="' . $escaped . '">' . $escaped . '</a>';
-            }
-            return $escaped;
-        }, $text);
-    }
-
-    /**
-     * Formats the date and time of the event in the event timezone, with the name of the timezone.
-     *
-     * @param stdClass $event enrol_event row
-     * @param stdClass $user recipient, used when the event has no timezone
-     * @return string
-     */
-    private static function format_date(stdClass $event, stdClass $user): string {
-        $timezone = (string) $event->timezone;
-        if ($timezone === '' || $timezone === '99') {
-            $timezone = core_date::get_user_timezone($user);
-        }
-        $period = \enrol_event\output\landing::format_period((int) $event->timestart, (int) $event->timeend, $timezone);
-        return trim($period['date'] . ' ' . $period['time']) . ' (' . core_date::get_localised_timezone($timezone) . ')';
-    }
-
-    /**
      * Builds the message.
      *
      * @param string $name message provider
@@ -197,7 +116,7 @@ class notifier {
     private static function build(string $name, stdClass $landing, stdClass $user, stdClass $reg): message {
         $context = context_course::instance($landing->course->id);
         $event = $landing->event;
-        $values = self::get_values($landing, $user, (int) $reg->status === event_status::REG_REGISTERED);
+        $values = message_template::get_values($landing, $user, (int) $reg->status === event_status::REG_REGISTERED);
 
         $format = FORMAT_HTML;
         if ($name === self::CONFIRMED) {
@@ -216,10 +135,10 @@ class notifier {
 
         $subject = format_string($subject, true, ['context' => $context, 'escape' => false]);
         $subject = html_entity_decode(strip_tags($subject), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $subject = trim(preg_replace('/\s+/', ' ', self::render($subject, $values, false)));
+        $subject = trim(preg_replace('/\s+/', ' ', message_template::render($subject, $values, false)));
 
         $formatted = format_text($body, $format, ['context' => $context]);
-        $html = self::render($formatted, $values, true);
+        $html = message_template::render($formatted, $values, true);
 
         $message = new message();
         $message->component = 'enrol_event';
@@ -228,7 +147,7 @@ class notifier {
         $message->userfrom = core_user::get_noreply_user();
         $message->userto = $user;
         $message->subject = $subject;
-        $message->fullmessage = html_to_text(self::render($formatted, $values, true, false), 75, false);
+        $message->fullmessage = html_to_text(message_template::render_without_links($formatted, $values), 75, false);
         $message->fullmessageformat = FORMAT_HTML;
         $message->fullmessagehtml = $html;
         $message->smallmessage = $subject;
@@ -284,6 +203,6 @@ class notifier {
             'itemid' => $reg->id,
             'filepath' => '/',
             'filename' => ($slug !== '' ? $slug : 'event') . '.ics',
-        ], ics_generator::for_landing($landing, true));
+        ], ics_generator::for_registered($landing));
     }
 }

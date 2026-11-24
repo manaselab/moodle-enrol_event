@@ -51,6 +51,7 @@ final class registrations_page_test extends \advanced_testcase {
         parent::tearDown();
     }
 
+    // phpcs:disable moodle.Commenting.ValidTags.Invalid
     /**
      * Runs registrations.php.
      *
@@ -59,6 +60,7 @@ final class registrations_page_test extends \advanced_testcase {
      * @param int $regid
      * @param bool|null $post true for a POST with the sesskey, false for a POST without it, null for a GET
      * @return string the output
+     * @SuppressWarnings(PHPMD.UnusedLocalVariable) the script reads the Moodle globals from the calling scope
      */
     private function run_page(int $enrolid, string $action = 'list', int $regid = 0, ?bool $post = null): string {
         global $CFG, $PAGE, $OUTPUT, $USER, $SITE, $SESSION, $DB, $FULLME;
@@ -79,6 +81,7 @@ final class registrations_page_test extends \advanced_testcase {
         }
         return $output;
     }
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
 
     /**
      * Runs the page and expects a redirect.

@@ -102,8 +102,6 @@ final class registration_manager_test extends \advanced_testcase {
     }
 
     public function test_default_role_is_the_plugin_default(): void {
-        global $DB;
-
         $this->resetAfterTest();
         $instance = $this->create_instance();
         $user = $this->getDataGenerator()->create_user();
@@ -221,8 +219,6 @@ final class registration_manager_test extends \advanced_testcase {
     }
 
     public function test_the_unique_index_stops_a_duplicate_insert(): void {
-        global $DB;
-
         $this->resetAfterTest();
         $instance = $this->create_instance();
         $user = $this->getDataGenerator()->create_user();
@@ -398,7 +394,6 @@ final class registration_manager_test extends \advanced_testcase {
         $instance = $this->create_instance();
         $generator = $this->getDataGenerator()->get_plugin_generator('enrol_event');
         $text = $generator->create_question(['enrolid' => $instance->id, 'qtype' => 'text']);
-        $user = $this->getDataGenerator()->create_user();
 
         $errors = registration_manager::validate_answers((int) $instance->id, [$text->id => str_repeat('a', 256)], true);
         $this->assertSame(['errortoolong', registration_manager::MAXTEXT], $errors[$text->id]);

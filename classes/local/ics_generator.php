@@ -30,13 +30,33 @@ class ics_generator {
     public const LINE_LIMIT = 75;
 
     /**
+     * Builds the public calendar file of an event, without the meeting URL.
+     *
+     * @param stdClass $landing see {@see landing_locator::find()}
+     * @return string
+     */
+    public static function for_landing(stdClass $landing): string {
+        return self::build_for_landing($landing, false);
+    }
+
+    /**
+     * Builds the calendar file of an event for a registered user, with the meeting URL.
+     *
+     * @param stdClass $landing see {@see landing_locator::find()}
+     * @return string
+     */
+    public static function for_registered(stdClass $landing): string {
+        return self::build_for_landing($landing, true);
+    }
+
+    /**
      * Builds the calendar file of an event.
      *
      * @param stdClass $landing see {@see landing_locator::find()}
-     * @param bool $includemeeting whether the meeting URL may be written. The public file never has it.
+     * @param bool $includemeeting whether the meeting URL may be written
      * @return string
      */
-    public static function for_landing(stdClass $landing, bool $includemeeting = false): string {
+    private static function build_for_landing(stdClass $landing, bool $includemeeting): string {
         global $CFG;
 
         $host = (string) parse_url($CFG->wwwroot, PHP_URL_HOST);

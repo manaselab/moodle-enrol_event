@@ -80,40 +80,40 @@ class observer {
     /**
      * Sends the cancellation message.
      *
-     * @param \enrol_event\event\registration_cancelled $event
+     * @param \core\event\base $event
      * @return void
      */
-    public static function registration_cancelled(\enrol_event\event\registration_cancelled $event): void {
+    public static function registration_cancelled(\core\event\base $event): void {
         self::notify(local\notifier::CANCELLED, $event);
     }
 
     /**
      * Sends the confirmation message.
      *
-     * @param \enrol_event\event\registration_created $event
+     * @param \core\event\base $event
      * @return void
      */
-    public static function registration_created(\enrol_event\event\registration_created $event): void {
+    public static function registration_created(\core\event\base $event): void {
         self::notify(local\notifier::CONFIRMED, $event);
     }
 
     /**
      * Sends the promotion message.
      *
-     * @param \enrol_event\event\registration_promoted $event
+     * @param \core\event\base $event
      * @return void
      */
-    public static function registration_promoted(\enrol_event\event\registration_promoted $event): void {
+    public static function registration_promoted(\core\event\base $event): void {
         self::notify(local\notifier::PROMOTED, $event);
     }
 
     /**
      * Sends the waiting list message.
      *
-     * @param \enrol_event\event\registration_waitlisted $event
+     * @param \core\event\base $event
      * @return void
      */
-    public static function registration_waitlisted(\enrol_event\event\registration_waitlisted $event): void {
+    public static function registration_waitlisted(\core\event\base $event): void {
         self::notify(local\notifier::WAITLISTED, $event);
     }
 

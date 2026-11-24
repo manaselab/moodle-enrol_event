@@ -55,7 +55,7 @@ if ($access !== landing_access::ALLOW) {
 
 $filename = 'event-' . $landing->instance->id . '.ics';
 send_file(
-    ics_generator::for_landing($landing, false),
+    ics_generator::for_landing($landing),
     $filename,
     0,
     0,

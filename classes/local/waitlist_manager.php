@@ -72,7 +72,7 @@ class waitlist_manager {
             $lock->release();
         }
 
-        registration_manager::trigger_promoted($promoted, $instance, $actorid ?? (int) $USER->id);
+        registration_events::promoted($promoted, $instance, $actorid ?? (int) $USER->id);
         return count($promoted);
     }
 
@@ -125,7 +125,7 @@ class waitlist_manager {
             $lock->release();
         }
 
-        registration_manager::trigger_promoted([$reg], $instance, $actorid);
+        registration_events::promoted([$reg], $instance, $actorid);
         return $reg;
     }
 
@@ -134,7 +134,7 @@ class waitlist_manager {
      *
      * The caller MUST hold the lock of the instance and SHOULD run inside a transaction. Nothing
      * happens when the instance is disabled or the event is over. Events are not triggered, see
-     * {@see registration_manager::trigger_promoted()}.
+     * {@see registration_events::promoted()}.
      *
      * @param stdClass $instance enrol row
      * @param stdClass $event enrol_event row

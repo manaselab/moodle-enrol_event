@@ -94,58 +94,131 @@ class registration_form extends \moodleform {
      * @return void
      */
     private function add_question(\stdClass $question, \context $context): void {
-        $mform = $this->_form;
         $name = self::ANSWER_PREFIX . $question->id;
         $label = question_manager::format_text($question->label, $context);
         $options = question_manager::parse_options($question->options);
 
-        switch ($question->qtype) {
-            case question_manager::TYPE_TEXT:
-                $mform->addElement('text', $name, $label, ['size' => 60, 'maxlength' => registration_manager::MAXTEXT]);
-                $mform->setType($name, PARAM_RAW_TRIMMED);
-                break;
-            case question_manager::TYPE_TEXTAREA:
-                $mform->addElement('textarea', $name, $label, ['rows' => 5, 'cols' => 60]);
-                $mform->setType($name, PARAM_RAW_TRIMMED);
-                break;
-            case question_manager::TYPE_SELECT:
-                $choices = ['' => get_string('choosedots')];
-                foreach ($options as $option) {
-                    $choices[$option] = question_manager::format_text($option, $context);
-                }
-                $mform->addElement('select', $name, $label, $choices);
-                $mform->setType($name, PARAM_RAW);
-                break;
-            case question_manager::TYPE_COUNTRY:
-                $choices = ['' => get_string('selectacountry')] + get_string_manager()->get_list_of_countries(false);
-                $mform->addElement('select', $name, $label, $choices);
-                $mform->setType($name, PARAM_RAW);
-                break;
-            case question_manager::TYPE_RADIO:
-                $radios = [];
-                foreach ($options as $option) {
-                    $optionlabel = question_manager::format_text($option, $context);
-                    $radios[] = $mform->createElement('radio', $name, '', $optionlabel, $option);
-                }
-                $mform->addGroup($radios, self::group_name((int) $question->id), $label, ['<br>'], false);
-                $mform->setType($name, PARAM_RAW);
-                break;
-            case question_manager::TYPE_CHECKBOX:
-                $boxes = [];
-                foreach ($options as $index => $option) {
-                    $boxes[] = $mform->createElement(
-                        'advcheckbox',
-                        $name . '[' . $index . ']',
-                        '',
-                        question_manager::format_text($option, $context),
-                        null,
-                        ['', $option]
-                    );
-                }
-                $mform->addGroup($boxes, self::group_name((int) $question->id), $label, ['<br>'], false);
-                $mform->setType($name, PARAM_RAW);
-                break;
+        match ($question->qtype) {
+            question_manager::TYPE_TEXT => $this->add_text($name, $label),
+            question_manager::TYPE_TEXTAREA => $this->add_textarea($name, $label),
+            question_manager::TYPE_SELECT => $this->add_select($name, $label, $options, $context),
+            question_manager::TYPE_COUNTRY => $this->add_country($name, $label),
+            question_manager::TYPE_RADIO => $this->add_radios($question, $label, $options, $context),
+            question_manager::TYPE_CHECKBOX => $this->add_checkboxes($question, $label, $options, $context),
+            default => null,
+        };
+        $this->add_required_rule($question, $name);
+    }
+
+    /**
+     * Adds a short text element.
+     *
+     * @param string $name
+     * @param string $label
+     * @return void
+     */
+    private function add_text(string $name, string $label): void {
+        $this->_form->addElement('text', $name, $label, ['size' => 60, 'maxlength' => registration_manager::MAXTEXT]);
+        $this->_form->setType($name, PARAM_RAW_TRIMMED);
+    }
+
+    /**
+     * Adds a long text element.
+     *
+     * @param string $name
+     * @param string $label
+     * @return void
+     */
+    private function add_textarea(string $name, string $label): void {
+        $this->_form->addElement('textarea', $name, $label, ['rows' => 5, 'cols' => 60]);
+        $this->_form->setType($name, PARAM_RAW_TRIMMED);
+    }
+
+    /**
+     * Adds a drop down with the options of the question.
+     *
+     * @param string $name
+     * @param string $label
+     * @param string[] $options
+     * @param \context $context
+     * @return void
+     */
+    private function add_select(string $name, string $label, array $options, \context $context): void {
+        $choices = ['' => get_string('choosedots')];
+        foreach ($options as $option) {
+            $choices[$option] = question_manager::format_text($option, $context);
         }
+        $this->_form->addElement('select', $name, $label, $choices);
+        $this->_form->setType($name, PARAM_RAW);
+    }
+
+    /**
+     * Adds a drop down with the countries.
+     *
+     * @param string $name
+     * @param string $label
+     * @return void
+     */
+    private function add_country(string $name, string $label): void {
+        $choices = ['' => get_string('selectacountry')] + get_string_manager()->get_list_of_countries(false);
+        $this->_form->addElement('select', $name, $label, $choices);
+        $this->_form->setType($name, PARAM_RAW);
+    }
+
+    /**
+     * Adds a group of radio buttons.
+     *
+     * @param \stdClass $question
+     * @param string $label
+     * @param string[] $options
+     * @param \context $context
+     * @return void
+     */
+    private function add_radios(\stdClass $question, string $label, array $options, \context $context): void {
+        $name = self::ANSWER_PREFIX . $question->id;
+        $radios = [];
+        foreach ($options as $option) {
+            $optionlabel = question_manager::format_text($option, $context);
+            $radios[] = $this->_form->createElement('radio', $name, '', $optionlabel, $option);
+        }
+        $this->_form->addGroup($radios, self::group_name((int) $question->id), $label, ['<br>'], false);
+        $this->_form->setType($name, PARAM_RAW);
+    }
+
+    /**
+     * Adds a group of checkboxes.
+     *
+     * @param \stdClass $question
+     * @param string $label
+     * @param string[] $options
+     * @param \context $context
+     * @return void
+     */
+    private function add_checkboxes(\stdClass $question, string $label, array $options, \context $context): void {
+        $name = self::ANSWER_PREFIX . $question->id;
+        $boxes = [];
+        foreach ($options as $index => $option) {
+            $boxes[] = $this->_form->createElement(
+                'advcheckbox',
+                $name . '[' . $index . ']',
+                '',
+                question_manager::format_text($option, $context),
+                null,
+                ['', $option]
+            );
+        }
+        $this->_form->addGroup($boxes, self::group_name((int) $question->id), $label, ['<br>'], false);
+        $this->_form->setType($name, PARAM_RAW);
+    }
+
+    /**
+     * Adds the client side required rule of a single element question.
+     *
+     * @param \stdClass $question
+     * @param string $name element name
+     * @return void
+     */
+    private function add_required_rule(\stdClass $question, string $name): void {
         $single = [
             question_manager::TYPE_TEXT,
             question_manager::TYPE_TEXTAREA,
@@ -153,7 +226,7 @@ class registration_form extends \moodleform {
             question_manager::TYPE_COUNTRY,
         ];
         if (!empty($question->required) && in_array($question->qtype, $single, true)) {
-            $mform->addRule($name, get_string('errorrequiredanswer', 'enrol_event'), 'required', null, 'client');
+            $this->_form->addRule($name, get_string('errorrequiredanswer', 'enrol_event'), 'required', null, 'client');
         }
     }
 

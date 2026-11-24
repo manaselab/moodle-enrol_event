@@ -48,12 +48,14 @@ final class cancel_test extends \advanced_testcase {
         parent::tearDown();
     }
 
+    // phpcs:disable moodle.Commenting.ValidTags.Invalid
     /**
      * Runs cancel.php.
      *
      * @param int $enrolid
      * @param bool|null $post true for a POST with the sesskey, false for a POST without it, null for a GET
      * @return string the output
+     * @SuppressWarnings(PHPMD.UnusedLocalVariable) the script reads the Moodle globals from the calling scope
      */
     private function run_cancel(int $enrolid, ?bool $post = null): string {
         global $CFG, $PAGE, $OUTPUT, $USER, $SITE, $SESSION, $DB, $FULLME;
@@ -73,6 +75,7 @@ final class cancel_test extends \advanced_testcase {
         }
         return $output;
     }
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
 
     /**
      * Runs cancel.php and expects a redirect.

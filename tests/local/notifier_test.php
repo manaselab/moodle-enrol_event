@@ -318,64 +318,6 @@ final class notifier_test extends \advanced_testcase {
         notifier::send('other', 1);
     }
 
-    public function test_meeting_url_is_only_given_to_registered_users(): void {
-        $instance = $this->create_instance(['modality' => \enrol_event_plugin::MODALITY_HYBRID, 'location' => 'Room 4']);
-        $landing = landing_locator::find((int) $instance->id);
-        $user = $this->create_user();
-
-        $registered = notifier::get_values($landing, $user, true);
-        $other = notifier::get_values($landing, $user, false);
-
-        $this->assertSame(self::MEETING, $registered['meetingurl']);
-        $this->assertSame('', $other['meetingurl']);
-        $this->assertSame('Room 4', $registered['location']);
-        $this->assertSame('Room 4', $other['location']);
-        $this->assertSame('Spring meetup', $registered['eventname']);
-        $this->assertSame('Ada', $registered['firstname']);
-    }
-
-    public function test_on_site_events_have_no_meeting_url(): void {
-        $instance = $this->create_instance(['modality' => \enrol_event_plugin::MODALITY_ONSITE, 'location' => 'Main hall']);
-        $landing = landing_locator::find((int) $instance->id);
-
-        $values = notifier::get_values($landing, $this->create_user(), true);
-
-        $this->assertSame('', $values['meetingurl']);
-        $this->assertSame('Main hall', $values['location']);
-    }
-
-    public function test_render_escapes_html_and_leaves_unknown_placeholders(): void {
-        $values = ['firstname' => '<b>Ada</b>', 'cancelurl' => 'https://example.com/c?a=1&b=2', 'meetingurl' => ''];
-        $text = '{firstname} {cancelurl} [{meetingurl}] {other} {firstname';
-
-        $url = 'https://example.com/c?a=1&amp;b=2';
-        $this->assertSame(
-            '&lt;b&gt;Ada&lt;/b&gt; <a href="' . $url . '">' . $url . '</a> [] {other} {firstname',
-            notifier::render($text, $values, true)
-        );
-        $this->assertSame(
-            '&lt;b&gt;Ada&lt;/b&gt; https://example.com/c?a=1&amp;b=2 [] {other} {firstname',
-            notifier::render($text, $values, true, false)
-        );
-        $this->assertSame(
-            '<b>Ada</b> https://example.com/c?a=1&b=2 [] {other} {firstname',
-            notifier::render($text, $values, false)
-        );
-    }
-
-    public function test_render_drops_a_label_whose_value_is_empty(): void {
-        $text = '<p>Hi</p><p>Location: {location}</p><p>Link: {link}</p><p>Note {location}, see you</p>';
-
-        $this->assertSame(
-            '<p>Hi</p><p>Link: x</p><p>Note , see you</p>',
-            notifier::render($text, ['location' => '', 'link' => 'x'], true)
-        );
-        $this->assertSame(
-            '<p>Hi</p><p>Location: Hall</p><p>Link: x</p><p>Note Hall, see you</p>',
-            notifier::render($text, ['location' => 'Hall', 'link' => 'x'], true)
-        );
-    }
-
     public function test_the_language_of_the_session_is_restored(): void {
         global $SESSION;
 

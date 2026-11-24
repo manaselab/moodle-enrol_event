@@ -67,21 +67,52 @@ class restore_enrol_event_plugin extends restore_enrol_plugin {
      * @return void
      */
     public function process_enrol_event($data) {
-        global $DB, $USER;
+        global $DB;
 
-        $data = (object) $data;
         $this->current = 0;
         $this->currentreg = 0;
 
         $enrolid = (int) $this->get_mappingid('enrol', $this->get_old_parentid('enrol'));
-        $instance = $enrolid ? $DB->get_record('enrol', ['id' => $enrolid, 'enrol' => 'event']) : false;
-        if (!$instance || $DB->record_exists('enrol_event', ['enrolid' => $enrolid])) {
+        $instance = $this->find_instance_without_event($enrolid);
+        if (!$instance) {
             return;
         }
 
+        $DB->insert_record('enrol_event', $this->build_event_row((object) $data, $instance));
+        $this->current = $enrolid;
+        $this->created[] = $enrolid;
+        $this->set_mapping('enrol_event_enrol', $this->get_old_parentid('enrol'), $enrolid, true);
+    }
+
+    /**
+     * Returns the event instance created by the restore that has no event settings yet.
+     *
+     * @param int $enrolid new enrol id, 0 when the instance was not restored
+     * @return stdClass|null null when the instance is missing or keeps its own settings
+     */
+    private function find_instance_without_event(int $enrolid): ?stdClass {
+        global $DB;
+
+        $instance = $enrolid ? $DB->get_record('enrol', ['id' => $enrolid, 'enrol' => 'event']) : false;
+        if (!$instance || $DB->record_exists('enrol_event', ['enrolid' => $enrolid])) {
+            return null;
+        }
+        return $instance;
+    }
+
+    /**
+     * Builds the enrol_event row from the backup data, with defaults for what the backup lacks.
+     *
+     * @param stdClass $data backup data
+     * @param stdClass $instance restored enrol row
+     * @return stdClass
+     */
+    private function build_event_row(stdClass $data, stdClass $instance): stdClass {
+        global $DB, $USER;
+
         $now = time();
         $row = (object) [
-            'enrolid' => $enrolid,
+            'enrolid' => (int) $instance->id,
             'courseid' => (int) $instance->courseid,
             'timestart' => 0,
             'timeend' => 0,
@@ -118,11 +149,7 @@ class restore_enrol_event_plugin extends restore_enrol_plugin {
         if (trim((string) ($row->timezone ?? '')) === '') {
             $row->timezone = '99';
         }
-
-        $DB->insert_record('enrol_event', $row);
-        $this->current = $enrolid;
-        $this->created[] = $enrolid;
-        $this->set_mapping('enrol_event_enrol', $this->get_old_parentid('enrol'), $enrolid, true);
+        return $row;
     }
 
     /**

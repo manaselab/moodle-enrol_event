@@ -65,6 +65,22 @@ class event_status {
         if ($regstatus === self::REG_WAITING) {
             return self::WAITING;
         }
+        $notopen = self::not_open_status($instance, $event, $now);
+        if ($notopen !== null) {
+            return $notopen;
+        }
+        return self::places_left($event, $registered) === 0 ? self::FULL : self::OPEN;
+    }
+
+    /**
+     * Status of an event that cannot take registrations because of its dates or its instance.
+     *
+     * @param stdClass $instance enrol row
+     * @param stdClass $event enrol_event row
+     * @param int $now current time
+     * @return string|null past, closed or notyet, null when registration is open
+     */
+    private static function not_open_status(stdClass $instance, stdClass $event, int $now): ?string {
         if ($now >= (int) $event->timeend) {
             return self::PAST;
         }
@@ -74,13 +90,7 @@ class event_status {
         ) {
             return self::CLOSED;
         }
-        if (!empty($instance->enrolstartdate) && $now < (int) $instance->enrolstartdate) {
-            return self::NOTYET;
-        }
-        if (self::places_left($event, $registered) === 0) {
-            return self::FULL;
-        }
-        return self::OPEN;
+        return !empty($instance->enrolstartdate) && $now < (int) $instance->enrolstartdate ? self::NOTYET : null;
     }
 
     /**

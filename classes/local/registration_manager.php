@@ -17,12 +17,6 @@
 namespace enrol_event\local;
 
 use context_course;
-use core_text;
-use core\lock\lock_config;
-use enrol_event\event\registration_cancelled;
-use enrol_event\event\registration_created;
-use enrol_event\event\registration_promoted;
-use enrol_event\event\registration_waitlisted;
 use stdClass;
 
 /**
@@ -42,10 +36,10 @@ class registration_manager {
     public const SOURCE_MANAGER = 1;
 
     /** @var int Longest short text answer. */
-    public const MAXTEXT = 255;
+    public const MAXTEXT = answer_validator::MAXTEXT;
 
     /** @var int Longest long text answer. */
-    public const MAXTEXTAREA = 5000;
+    public const MAXTEXTAREA = answer_validator::MAXTEXTAREA;
 
     /**
      * Returns why a user cannot register, before the answers are looked at.
@@ -60,33 +54,7 @@ class registration_manager {
      * @return string|null string identifier of the error, null when the user may go on
      */
     public static function get_blocker(stdClass $instance, stdClass $event, int $userid, ?int $now = null): ?string {
-        global $DB;
-
-        $now ??= time();
-        $visible = $DB->get_field('course', 'visible', ['id' => $instance->courseid]);
-        if ((int) $instance->status !== ENROL_INSTANCE_ENABLED || $visible === false || !$visible) {
-            return 'errornotavailable';
-        }
-        if ($now >= (int) $event->timeend) {
-            return 'erroreventpast';
-        }
-        if (!empty($instance->enrolstartdate) && $now < (int) $instance->enrolstartdate) {
-            return 'errornotopenyet';
-        }
-        if (!empty($instance->enrolenddate) && $now >= (int) $instance->enrolenddate) {
-            return 'errorregistrationclosed';
-        }
-        if (!$userid || isguestuser($userid) || !$DB->record_exists('user', ['id' => $userid, 'deleted' => 0, 'suspended' => 0])) {
-            return 'errorloginrequired';
-        }
-        $status = event_status::get_user_status((int) $instance->id, $userid);
-        if ($status === event_status::REG_REGISTERED || $status === event_status::REG_WAITING) {
-            return 'erroralreadyregistered';
-        }
-        if (self::has_course_access($instance, $userid)) {
-            return 'erroralreadyenrolled';
-        }
-        return null;
+        return registration_eligibility::get_blocker($instance, $event, $userid, $now);
     }
 
     /**
@@ -97,7 +65,7 @@ class registration_manager {
      * @return bool
      */
     public static function has_course_access(stdClass $instance, int $userid): bool {
-        return $userid > 0 && is_enrolled(context_course::instance($instance->courseid), $userid, '', false);
+        return registration_eligibility::has_course_access($instance, $userid);
     }
 
     /**
@@ -119,7 +87,7 @@ class registration_manager {
      * @return array errors, consent first: 'consent' or question id => [string identifier, parameter]
      */
     public static function validate_answers(int $enrolid, array $answers, bool $consent): array {
-        return self::check_answers($enrolid, $answers, $consent)[0];
+        return answer_validator::check($enrolid, $answers, $consent)[0];
     }
 
     /**
@@ -142,57 +110,71 @@ class registration_manager {
         ?int $now = null,
         ?string $ip = null
     ): stdClass {
+        $now ??= time();
+        [$instance, $event] = self::load_event($enrolid);
+
+        self::assert_not_blocked($instance, $event, $userid, $now);
+        registration_eligibility::assert_within_rate_limit($userid, $ip, $now);
+        [$errors, $values] = answer_validator::check($enrolid, $answers, $consent);
+        if ($errors) {
+            throw new registration_exception(...reset($errors));
+        }
+
+        $lock = instance_lock::acquire($enrolid);
+        try {
+            self::assert_not_blocked($instance, $event, $userid, $now);
+            $waiting = self::is_full($event);
+            if ($waiting && empty($event->waitlist)) {
+                throw new registration_exception('erroreventfull');
+            }
+            $status = $waiting ? event_status::REG_WAITING : event_status::REG_REGISTERED;
+            $reg = registration_store::save($instance, $userid, $values, $now, $status);
+        } finally {
+            $lock->release();
+        }
+
+        if ($waiting) {
+            registration_events::waitlisted($reg, $instance, $userid);
+        } else {
+            registration_events::created($reg, $instance, $userid);
+        }
+
+        return $reg;
+    }
+
+    /**
+     * Loads the instance and the event of an enrol instance id.
+     *
+     * @param int $enrolid enrol instance id
+     * @return stdClass[] [enrol row, enrol_event row]
+     * @throws registration_exception when either row is missing
+     */
+    private static function load_event(int $enrolid): array {
         global $DB;
 
-        $now ??= time();
         $instance = $DB->get_record('enrol', ['id' => $enrolid, 'enrol' => 'event']);
         $event = $DB->get_record('enrol_event', ['enrolid' => $enrolid]);
         if (!$instance || !$event) {
             throw new registration_exception('errornotavailable');
         }
+        return [$instance, $event];
+    }
 
-        $blocker = self::get_blocker($instance, $event, $userid, $now);
+    /**
+     * Throws when the user cannot register.
+     *
+     * @param stdClass $instance enrol row
+     * @param stdClass $event enrol_event row
+     * @param int $userid
+     * @param int $now
+     * @return void
+     * @throws registration_exception
+     */
+    private static function assert_not_blocked(stdClass $instance, stdClass $event, int $userid, int $now): void {
+        $blocker = registration_eligibility::get_blocker($instance, $event, $userid, $now);
         if ($blocker) {
             throw new registration_exception($blocker);
         }
-        $limiter = rate_limiter::from_config(static fn() => $now);
-        if (!$limiter->attempt($userid, $ip ?? getremoteaddr(''))) {
-            throw new registration_exception('errorratelimit');
-        }
-        [$errors, $values] = self::check_answers($enrolid, $answers, $consent);
-        if ($errors) {
-            throw new registration_exception(...reset($errors));
-        }
-
-        $lock = lock_config::get_lock_factory('enrol_event')->get_lock('instance' . $enrolid, waitlist_manager::LOCKTIMEOUT);
-        if (!$lock) {
-            throw new registration_exception('errorlockbusy');
-        }
-        try {
-            $blocker = self::get_blocker($instance, $event, $userid, $now);
-            if ($blocker) {
-                throw new registration_exception($blocker);
-            }
-            $waiting = self::is_full($event);
-            if ($waiting && empty($event->waitlist)) {
-                throw new registration_exception('erroreventfull');
-            }
-            try {
-                $reg = self::store($instance, $userid, $values, $now, $waiting);
-            } catch (\dml_write_exception $e) {
-                // Unique index on enrolid and userid: another submit of the same user got in first.
-                if ($DB->record_exists('enrol_event_reg', ['enrolid' => $enrolid, 'userid' => $userid])) {
-                    throw new registration_exception('erroralreadyregistered');
-                }
-                throw $e;
-            }
-        } finally {
-            $lock->release();
-        }
-
-        self::trigger($waiting ? registration_waitlisted::class : registration_created::class, $reg, $instance, $userid);
-
-        return $reg;
     }
 
     /**
@@ -241,10 +223,7 @@ class registration_manager {
         if ($now >= (int) $event->timeend) {
             throw new registration_exception('erroreventpast');
         }
-        $limiter = rate_limiter::from_config(static fn() => $now);
-        if (!$limiter->attempt($userid, $ip ?? getremoteaddr(''))) {
-            throw new registration_exception('errorratelimit');
-        }
+        registration_eligibility::assert_within_rate_limit($userid, $ip, $now);
         return self::cancel($enrolid, $userid, $userid, $now);
     }
 
@@ -267,16 +246,9 @@ class registration_manager {
         global $DB;
 
         $now ??= time();
-        $instance = $DB->get_record('enrol', ['id' => $enrolid, 'enrol' => 'event']);
-        $event = $DB->get_record('enrol_event', ['enrolid' => $enrolid]);
-        if (!$instance || !$event) {
-            throw new registration_exception('errornotavailable');
-        }
+        [$instance, $event] = self::load_event($enrolid);
 
-        $lock = lock_config::get_lock_factory('enrol_event')->get_lock('instance' . $enrolid, waitlist_manager::LOCKTIMEOUT);
-        if (!$lock) {
-            throw new registration_exception('errorlockbusy');
-        }
+        $lock = instance_lock::acquire($enrolid);
         try {
             $reg = $DB->get_record('enrol_event_reg', ['enrolid' => $enrolid, 'userid' => $userid]);
             if (!$reg || (int) $reg->status === event_status::REG_CANCELLED) {
@@ -305,8 +277,8 @@ class registration_manager {
             $lock->release();
         }
 
-        self::trigger(registration_cancelled::class, $reg, $instance, $actorid);
-        self::trigger_promoted($promoted, $instance, $actorid);
+        registration_events::cancelled($reg, $instance, $actorid);
+        registration_events::promoted($promoted, $instance, $actorid);
         return $reg;
     }
 
@@ -352,173 +324,5 @@ class registration_manager {
         }
         $name = $status === event_status::REG_WAITING ? notifier::WAITLISTED : notifier::CONFIRMED;
         return notifier::send($name, $regid);
-    }
-
-    /**
-     * Triggers the promoted event of each registration.
-     *
-     * @param stdClass[] $regs registration rows
-     * @param stdClass $instance enrol row
-     * @param int $actorid user that caused the promotion
-     * @return void
-     */
-    public static function trigger_promoted(array $regs, stdClass $instance, int $actorid): void {
-        foreach ($regs as $reg) {
-            self::trigger(registration_promoted::class, $reg, $instance, $actorid);
-        }
-    }
-
-    /**
-     * Triggers a registration event.
-     *
-     * @param string $class event class
-     * @param stdClass $reg registration row
-     * @param stdClass $instance enrol row
-     * @param int $actorid user that caused it
-     * @return void
-     */
-    private static function trigger(string $class, stdClass $reg, stdClass $instance, int $actorid): void {
-        $class::create([
-            'objectid' => $reg->id,
-            'context' => context_course::instance($instance->courseid),
-            'userid' => $actorid,
-            'relateduserid' => $reg->userid,
-            'other' => ['enrolid' => $instance->id],
-        ])->trigger();
-    }
-
-    /**
-     * Saves the registration, the answers and the course enrolment in one transaction.
-     *
-     * A user who cancelled before reuses her row.
-     *
-     * @param stdClass $instance enrol row
-     * @param int $userid
-     * @param string[] $values question id => normalised answer
-     * @param int $now
-     * @param bool $waiting true to queue the user instead of enrolling her
-     * @return stdClass the registration row
-     */
-    private static function store(stdClass $instance, int $userid, array $values, int $now, bool $waiting = false): stdClass {
-        global $DB;
-
-        $transaction = $DB->start_delegated_transaction();
-        try {
-            $reg = $DB->get_record('enrol_event_reg', ['enrolid' => $instance->id, 'userid' => $userid]);
-            $fields = [
-                'status' => $waiting ? event_status::REG_WAITING : event_status::REG_REGISTERED,
-                'source' => self::SOURCE_SELF,
-                'timeconsented' => $now,
-                'timeregistered' => $now,
-                'timecancelled' => 0,
-                'timereminded' => 0,
-                'timemodified' => $now,
-            ];
-            if ($reg) {
-                $reg = (object) ($fields + (array) $reg);
-                $DB->update_record('enrol_event_reg', $reg);
-                $DB->delete_records('enrol_event_answer', ['regid' => $reg->id]);
-            } else {
-                $reg = (object) ($fields + [
-                    'enrolid' => $instance->id,
-                    'userid' => $userid,
-                    'attended' => 0,
-                    'timecreated' => $now,
-                ]);
-                $reg->id = $DB->insert_record('enrol_event_reg', $reg);
-            }
-            foreach ($values as $questionid => $value) {
-                $DB->insert_record('enrol_event_answer', [
-                    'regid' => $reg->id,
-                    'questionid' => $questionid,
-                    'value' => $value,
-                ]);
-            }
-            if (!$waiting) {
-                enrol_get_plugin('event')->enrol_user($instance, $userid, (int) $instance->roleid);
-            }
-        } catch (\Throwable $e) {
-            $transaction->rollback($e);
-        }
-        $transaction->allow_commit();
-        return $reg;
-    }
-
-    /**
-     * Validates and normalises the submitted answers.
-     *
-     * @param int $enrolid
-     * @param array $answers question id => submitted value
-     * @param bool $consent
-     * @return array [errors, values]: errors as in {@see validate_answers()}, values question id => string to store
-     */
-    private static function check_answers(int $enrolid, array $answers, bool $consent): array {
-        $errors = [];
-        $values = [];
-        if (!$consent) {
-            $errors['consent'] = ['errorconsentrequired', null];
-        }
-        foreach (question_manager::get_questions($enrolid) as $question) {
-            [$value, $error] = self::normalise_answer($question, $answers[$question->id] ?? null);
-            if ($error === null && $value === null && !empty($question->required)) {
-                $error = ['errorrequiredanswer', null];
-            }
-            if ($error) {
-                $errors[$question->id] = $error;
-            } else if ($value !== null) {
-                $values[(int) $question->id] = $value;
-            }
-        }
-        return [$errors, $values];
-    }
-
-    /**
-     * Normalises one answer.
-     *
-     * Checkbox answers become a JSON list of option strings, in the order of the options.
-     *
-     * @param stdClass $question
-     * @param mixed $raw submitted value
-     * @return array [string to store or null when empty, error or null], error as [identifier, parameter]
-     */
-    private static function normalise_answer(stdClass $question, $raw): array {
-        $invalid = [null, ['errorinvalidanswer', null]];
-        $type = $question->qtype;
-
-        if ($type === question_manager::TYPE_CHECKBOX) {
-            $list = is_array($raw) ? $raw : [$raw];
-        } else if (is_array($raw)) {
-            return $invalid;
-        } else {
-            $list = [$raw];
-        }
-        $list = array_map(static fn($item) => is_scalar($item) ? trim((string) $item) : '', $list);
-        $list = array_values(array_filter($list, static fn($item) => $item !== ''));
-        if (!$list) {
-            return [null, null];
-        }
-
-        switch ($type) {
-            case question_manager::TYPE_TEXT:
-            case question_manager::TYPE_TEXTAREA:
-                $max = $type === question_manager::TYPE_TEXT ? self::MAXTEXT : self::MAXTEXTAREA;
-                if (core_text::strlen($list[0]) > $max) {
-                    return [null, ['errortoolong', $max]];
-                }
-                return [$list[0], null];
-            case question_manager::TYPE_RADIO:
-            case question_manager::TYPE_SELECT:
-                return in_array($list[0], question_manager::parse_options($question->options), true) ? [$list[0], null] : $invalid;
-            case question_manager::TYPE_CHECKBOX:
-                $options = question_manager::parse_options($question->options);
-                if (array_diff($list, $options)) {
-                    return $invalid;
-                }
-                $chosen = array_values(array_intersect($options, $list));
-                return [json_encode($chosen, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), null];
-            case question_manager::TYPE_COUNTRY:
-                return array_key_exists($list[0], get_string_manager()->get_list_of_countries(false)) ? [$list[0], null] : $invalid;
-        }
-        return $invalid;
     }
 }

@@ -55,103 +55,245 @@ class landing implements renderable, templatable {
         $this->now = $now ?? time();
     }
 
+    // phpcs:disable moodle.Commenting.ValidTags.Invalid
     /**
      * Exports the data for the template.
      *
-     * @param renderer_base $output
+     * @param renderer_base $output required by {@see templatable}, the landing needs no renderer
      * @return stdClass
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function export_for_template(renderer_base $output): stdClass {
-        $course = $this->landing->course;
-        $event = $this->landing->event;
         $instance = $this->landing->instance;
-        $context = context_course::instance($course->id);
-        $options = ['context' => $context];
+        $context = context_course::instance($this->landing->course->id);
 
         $registered = event_status::count_registered((int) $instance->id);
         $regstatus = event_status::get_user_status((int) $instance->id, $this->userid);
-        $status = event_status::compute($instance, $event, $registered, $regstatus, $this->now);
-        $modality = (int) $event->modality;
-        $isonsite = $modality === \enrol_event_plugin::MODALITY_ONSITE;
-        $location = trim((string) $event->location);
-        $meeting = trim((string) $event->meetingurl);
-        $isregistered = $status === event_status::REGISTERED;
+        $status = event_status::compute($instance, $this->landing->event, $registered, $regstatus, $this->now);
+        $access = $this->export_access($status);
 
-        $data = new stdClass();
-        $data->title = format_string($course->fullname, true, $options);
-        $data->summary = trim((string) $event->summary) === '' ? '' : format_string($event->summary, true, $options);
-        $data->hassummary = $data->summary !== '';
-        $data->bannerurl = $this->get_banner_url($context);
-        $data->hasbanner = $data->bannerurl !== '';
-        $data->description = $this->get_description($context);
-        $data->hasdescription = $data->description !== '';
-
-        $data->status = $status;
-        $data->statuslabel = get_string('status' . $status, 'enrol_event');
-        $data->tone = event_status::tone($status);
-
-        $when = self::format_period((int) $event->timestart, (int) $event->timeend, (string) $event->timezone);
-        $data->datetext = $when['date'];
-        $data->timetext = $when['time'];
-        $data->hastime = $when['time'] !== '';
-        $data->timezonename = core_date::get_localised_timezone($when['timezone']);
-        $data->startiso = gmdate('Y-m-d\TH:i:s\Z', (int) $event->timestart);
-        $data->endiso = gmdate('Y-m-d\TH:i:s\Z', (int) $event->timeend);
-
-        $data->modality = get_string([
-            \enrol_event_plugin::MODALITY_ONLINE => 'modalityonline',
-            \enrol_event_plugin::MODALITY_ONSITE => 'modalityonsite',
-            \enrol_event_plugin::MODALITY_HYBRID => 'modalityhybrid',
-        ][$modality] ?? 'modalityonline', 'enrol_event');
-        $data->haslocation = $modality !== \enrol_event_plugin::MODALITY_ONLINE && $location !== '';
-        $data->location = $data->haslocation ? format_string($location, true, $options) : '';
-
-        $hasmeeting = !$isonsite && $meeting !== '';
-        $data->hasmeeting = $hasmeeting && $isregistered;
-        $data->meetingurl = $data->hasmeeting ? $meeting : '';
-        $data->hasmeetinghint = $hasmeeting && !$isregistered;
-
-        $left = event_status::places_left($event, $registered);
-        $data->hasplaces = $left !== null;
-        $data->places = $left === null ? '' : get_string(
-            'placesleft',
-            'enrol_event',
-            ['left' => $left, 'total' => (int) $event->maxplaces]
+        return (object) array_merge(
+            $this->export_content($context),
+            $this->export_status($status),
+            $this->export_when(),
+            $this->export_modality($context),
+            $this->export_meeting($status),
+            $this->export_places($registered),
+            $access,
+            $this->export_register($status, $access['hasaccess']),
+            $this->export_cancel($status, $regstatus, $context),
+            $this->export_calendar(),
+            $this->export_privacy($context)
         );
+    }
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
 
+    /**
+     * Title, summary, banner and description.
+     *
+     * @param context_course $context
+     * @return array
+     */
+    private function export_content(context_course $context): array {
+        $options = ['context' => $context];
+        $summary = trim((string) $this->landing->event->summary) === ''
+            ? '' : format_string($this->landing->event->summary, true, $options);
+        $bannerurl = $this->get_banner_url($context);
+        $description = $this->get_description($context);
+
+        return [
+            'title' => format_string($this->landing->course->fullname, true, $options),
+            'summary' => $summary,
+            'hassummary' => $summary !== '',
+            'bannerurl' => $bannerurl,
+            'hasbanner' => $bannerurl !== '',
+            'description' => $description,
+            'hasdescription' => $description !== '',
+        ];
+    }
+
+    /**
+     * Status, its label and its tone.
+     *
+     * @param string $status
+     * @return array
+     */
+    private function export_status(string $status): array {
+        return [
+            'status' => $status,
+            'statuslabel' => get_string('status' . $status, 'enrol_event'),
+            'tone' => event_status::tone($status),
+        ];
+    }
+
+    /**
+     * Date and time of the event.
+     *
+     * @return array
+     */
+    private function export_when(): array {
+        $event = $this->landing->event;
+        $when = self::format_period((int) $event->timestart, (int) $event->timeend, (string) $event->timezone);
+
+        return [
+            'datetext' => $when['date'],
+            'timetext' => $when['time'],
+            'hastime' => $when['time'] !== '',
+            'timezonename' => core_date::get_localised_timezone($when['timezone']),
+            'startiso' => gmdate('Y-m-d\TH:i:s\Z', (int) $event->timestart),
+            'endiso' => gmdate('Y-m-d\TH:i:s\Z', (int) $event->timeend),
+        ];
+    }
+
+    /**
+     * Modality and location.
+     *
+     * @param context_course $context
+     * @return array
+     */
+    private function export_modality(context_course $context): array {
+        $modality = (int) $this->landing->event->modality;
+        $location = trim((string) $this->landing->event->location);
+        $haslocation = $modality !== \enrol_event_plugin::MODALITY_ONLINE && $location !== '';
+
+        return [
+            'modality' => get_string([
+                \enrol_event_plugin::MODALITY_ONLINE => 'modalityonline',
+                \enrol_event_plugin::MODALITY_ONSITE => 'modalityonsite',
+                \enrol_event_plugin::MODALITY_HYBRID => 'modalityhybrid',
+            ][$modality] ?? 'modalityonline', 'enrol_event'),
+            'haslocation' => $haslocation,
+            'location' => $haslocation ? format_string($location, true, ['context' => $context]) : '',
+        ];
+    }
+
+    /**
+     * Meeting URL, given to registered users only, and the hint for the others.
+     *
+     * @param string $status
+     * @return array
+     */
+    private function export_meeting(string $status): array {
+        $meeting = trim((string) $this->landing->event->meetingurl);
+        $isonsite = (int) $this->landing->event->modality === \enrol_event_plugin::MODALITY_ONSITE;
+        $isregistered = $status === event_status::REGISTERED;
+        $hasmeeting = !$isonsite && $meeting !== '';
+
+        return [
+            'hasmeeting' => $hasmeeting && $isregistered,
+            'meetingurl' => $hasmeeting && $isregistered ? $meeting : '',
+            'hasmeetinghint' => $hasmeeting && !$isregistered,
+        ];
+    }
+
+    /**
+     * Places left.
+     *
+     * @param int $registered registered users
+     * @return array
+     */
+    private function export_places(int $registered): array {
+        $left = event_status::places_left($this->landing->event, $registered);
+
+        return [
+            'hasplaces' => $left !== null,
+            'places' => $left === null ? '' : get_string(
+                'placesleft',
+                'enrol_event',
+                ['left' => $left, 'total' => (int) $this->landing->event->maxplaces]
+            ),
+        ];
+    }
+
+    /**
+     * Course access through another enrolment, and the link to the course.
+     *
+     * @param string $status
+     * @return array
+     */
+    private function export_access(string $status): array {
+        $isregistered = $status === event_status::REGISTERED;
         $hasaccess = $this->userid > 0 && !$isregistered && $status !== event_status::WAITING
             && registration_manager::has_course_access($this->landing->instance, $this->userid);
-        $data->hasaccess = $hasaccess;
-        $data->accessnotice = $hasaccess ? get_string('alreadyenrolled', 'enrol_event') : '';
-        $data->hascourse = $isregistered || $hasaccess;
-        $data->courseurl = $data->hascourse ? (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false) : '';
+        $hascourse = $isregistered || $hasaccess;
 
-        $data->register = $hasaccess ? null : $this->get_register_action($status);
-        $data->hasregister = $data->register !== null;
+        return [
+            'hasaccess' => $hasaccess,
+            'accessnotice' => $hasaccess ? get_string('alreadyenrolled', 'enrol_event') : '',
+            'hascourse' => $hascourse,
+            'courseurl' => $hascourse
+                ? (new moodle_url('/course/view.php', ['id' => $this->landing->course->id]))->out(false) : '',
+        ];
+    }
 
-        $data->waitingnotice = $status === event_status::WAITING ? get_string('waitingnotice', 'enrol_event') : '';
-        $data->haswaitingnotice = $data->waitingnotice !== '';
-        $cancellable = ($isregistered || $status === event_status::WAITING)
-            && $this->now < (int) $event->timeend
+    /**
+     * Register button.
+     *
+     * @param string $status
+     * @param bool $hasaccess
+     * @return array
+     */
+    private function export_register(string $status, bool $hasaccess): array {
+        $register = $hasaccess ? null : $this->get_register_action($status);
+
+        return ['register' => $register, 'hasregister' => $register !== null];
+    }
+
+    /**
+     * Waiting list notice and cancel link.
+     *
+     * @param string $status
+     * @param int|null $regstatus registration row status of the viewer
+     * @param context_course $context
+     * @return array
+     */
+    private function export_cancel(string $status, ?int $regstatus, context_course $context): array {
+        $waitingnotice = $status === event_status::WAITING ? get_string('waitingnotice', 'enrol_event') : '';
+        $cancellable = in_array($status, [event_status::REGISTERED, event_status::WAITING], true)
+            && $this->now < (int) $this->landing->event->timeend
             && registration_manager::can_cancel_own($context, $this->userid, $regstatus);
-        $data->hascancel = $cancellable;
-        $data->cancelurl = $cancellable
-            ? (new moodle_url('/enrol/event/cancel.php', ['enrolid' => $instance->id]))->out(false) : '';
 
-        $data->calendarics = $this->get_ics_url()->out(false);
-        $data->calendargoogle = calendar_links::google($this->landing);
-        $data->calendaroutlook = calendar_links::outlook($this->landing);
+        return [
+            'waitingnotice' => $waitingnotice,
+            'haswaitingnotice' => $waitingnotice !== '',
+            'hascancel' => $cancellable,
+            'cancelurl' => $cancellable
+                ? (new moodle_url('/enrol/event/cancel.php', ['enrolid' => $this->landing->instance->id]))->out(false) : '',
+        ];
+    }
 
+    /**
+     * Calendar links.
+     *
+     * @return array
+     */
+    private function export_calendar(): array {
+        return [
+            'calendarics' => $this->get_ics_url()->out(false),
+            'calendargoogle' => calendar_links::google($this->landing),
+            'calendaroutlook' => calendar_links::outlook($this->landing),
+        ];
+    }
+
+    /**
+     * Privacy notice.
+     *
+     * @param context_course $context
+     * @return array
+     */
+    private function export_privacy(context_course $context): array {
+        $event = $this->landing->event;
         $notice = trim((string) $event->privacynotice);
-        $data->hasprivacy = $notice !== '';
-        $data->privacynotice = $data->hasprivacy ? $this->format_editor_text(
-            $notice,
-            (int) $event->privacynoticeformat,
-            $context,
-            'privacynotice'
-        ) : '';
 
-        return $data;
+        return [
+            'hasprivacy' => $notice !== '',
+            'privacynotice' => $notice !== '' ? $this->format_editor_text(
+                $notice,
+                (int) $event->privacynoticeformat,
+                $context,
+                'privacynotice'
+            ) : '',
+        ];
     }
 
     /**

@@ -104,9 +104,7 @@ class rate_limiter {
 
         $entries = [];
         foreach ($keys as $key => $limit) {
-            $entry = $this->cache->get($key);
-            $fresh = is_string($entry) && preg_match('/^(\d+):(\d+)$/', $entry, $m) && $now - (int) $m[1] < $this->window;
-            $entries[$key] = $fresh ? [(int) $m[1], (int) $m[2]] : [$now, 0];
+            $entries[$key] = $this->read_entry($key, $now);
             if ($entries[$key][1] >= $limit) {
                 return false;
             }
@@ -115,5 +113,18 @@ class rate_limiter {
             $this->cache->set($key, $start . ':' . ($count + 1));
         }
         return true;
+    }
+
+    /**
+     * Reads the counter of a key, a new one when it is missing, malformed or out of its window.
+     *
+     * @param string $key
+     * @param int $now
+     * @return int[] [window start, attempts counted]
+     */
+    private function read_entry(string $key, int $now): array {
+        $entry = $this->cache->get($key);
+        $fresh = is_string($entry) && preg_match('/^(\d+):(\d+)$/', $entry, $m) && $now - (int) $m[1] < $this->window;
+        return $fresh ? [(int) $m[1], (int) $m[2]] : [$now, 0];
     }
 }
