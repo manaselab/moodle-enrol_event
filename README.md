@@ -53,7 +53,8 @@ Form fields by section:
 Notes:
 
 - Event start and end are typed in the event timezone, not in your own. Choose the timezone first. Registration opens and closes use your own timezone.
-- The slug has 3 to 100 lowercase letters, numbers or hyphens and is unique on the site.
+- The slug has 3 to 100 lowercase letters, numbers or hyphens and is unique on the site. When you add an instance the field is pre-filled from the course short name (accents removed, other characters turned into hyphens, `-2`, `-3` added if the slug is taken). Edit or clear it. The edit form never changes an existing slug.
+- The form shows a warning when self-registration is off on the site (`registerauth` empty). It does not block saving: the plugin only needs an authenticated user, whatever the authentication method, and without self-registration only existing users can register.
 - The location is shown for on-site and hybrid events. The meeting URL is shown for online and hybrid events. It must start with `http://` or `https://`.
 - The banner is one web image. Without it the landing page uses the course overview image.
 - Without a description the landing page shows the course summary.
@@ -104,7 +105,7 @@ Two URLs, same page:
 
 The friendly URL redirects (302) to `view.php?e=<slug>`. It never looks the event up, so it does not reveal which slugs exist: `view.php` decides, and shows "not found" for unknown, disabled or hidden events. A slug that is not 3 to 100 lowercase letters, numbers or hyphens gives a 404.
 
-The Landing page URL field of the instance form shows the one to share. It shows the friendly URL when there is a slug, else `view.php?id=<instanceid>`. Calendar event descriptions, `.ics` files and messages keep the `view.php` URL.
+The Landing page URL field of the instance form shows the one to share. It shows the friendly URL when there is a slug, else `view.php?id=<instanceid>`. The site calendar event, `.ics` files and messages keep the `view.php` URL.
 
 Who sees it:
 
@@ -123,7 +124,7 @@ Registering always needs a real account.
 1. A visitor clicks Register. Moodle sends them to the site login (and its signup link, if self-registration is on) and returns them to the form.
 2. The form shows name and email read-only, the questions, the data protection notice and a required consent checkbox.
 3. On submit:
-   - Places free: the user is enrolled and gets the confirmation message with an `.ics` file. They go to the course.
+   - Places free: the user is enrolled and gets the confirmation message with an `.ics` file. They return to the landing page, which now shows a Go to the course button.
    - Event full and waiting list on: the user joins the list and gets the waiting list message.
    - Event full and waiting list off: the form is not offered and the page says the event is full.
 4. A user already enrolled in the course by another method gets a notice and no form.
@@ -165,9 +166,9 @@ The form rejects unknown placeholders and unbalanced braces. The other four mess
 
 - `/enrol/event/ics.php?id=<instanceid>` (or `?e=<slug>`) downloads the file. It has the same visibility rules as the landing page and never contains the meeting URL.
 - The landing page also has Google Calendar and Outlook on the web links.
-- Course event: each enabled instance has one course calendar event, shown to enrolled users. The name is the course full name. The description has the summary and the landing URL.
+- Course event: each enabled instance has one course calendar event, shown to enrolled users. The name is the course full name. The description has the summary and the link to the course page, where the contents are.
 - Site event: with "Show in the site calendar" on and the course visible, a site event is created too. Everyone sees it in the site calendar and in the upcoming events block on the front page.
-- Core links these events to the course page. The landing URL is in the event description.
+- The site event description has the summary and the landing URL, because visitors who see it are not enrolled and cannot open the course page.
 - Events follow the instance: they are updated on save, removed when the instance is disabled or deleted, and updated when the course name or visibility changes.
 
 ## Registrations report and manual actions
@@ -233,13 +234,13 @@ To override the template, copy it to `theme/manaselab/templates/enrol_event/land
 - **No profile field mapping.** A question cannot fill a profile field such as `university`. The plugin does not ask for `university` or `communityrole`.
 - **Attendance is a manual flag.** No link to attendance or completion.
 - **One instance per course.** Enforced by check then insert, with no database unique key, so two simultaneous adds could race.
-- **Friendly URL is a redirect.** `/enrol_event/<slug>` redirects to `view.php?e=<slug>`. Calendar events, `.ics` files and messages still carry the `view.php` URL.
+- **Friendly URL is a redirect.** `/enrol_event/<slug>` redirects to `view.php?e=<slug>`. The site calendar event, `.ics` files and messages still carry the `view.php` URL.
 - **Managers cannot register other people.** The registrations report has no "add registration" action. Managers can promote, cancel, resend and mark attended.
 - **English strings only.** Other languages are translated later with AMOS or customisation.
 - **No AMD module.** The copy button reuses core `core/copy_to_clipboard`.
 - **No theme SCSS.** Styling belongs to `theme_manaselab`, as a separate change.
 - **Course event visibility.** The course calendar event is seen only by enrolled users. Use "Show in the site calendar" so visitors see it on the front page.
-- **Calendar entries link to the course page,** not the landing page.
+- **Calendar entries link to the course page.** The course event leads to the course, where the contents are. Only the site event links to the landing page.
 - **Rate limit cache** is per node on a file-based cache store.
 - **Deleting a user** marks their registration cancelled through the unenrolment event. The rows stay until a privacy deletion request runs.
 - **`moodle-plugin-ci phpmd` is not clean.** `lib.php` (`enrol_plugin` size, complexity and signatures fixed by the base class) and the test classes (public method count, coupling) are accepted warnings.

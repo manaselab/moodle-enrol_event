@@ -33,7 +33,8 @@ First release (alpha). Requires Moodle 5.2 (branch 502). Supported: 5.2 only.
 
 ### Notes
 
-- Registration requires an account. Visitors without one need self-registration enabled on the site.
+- Registration requires an account. Visitors without one need self-registration enabled on the site. The instance form warns when it is off.
+- After registering the user returns to the landing page. The course calendar event links to the course page and the site event to the landing page.
 - Enable the plugin in Site administration > Plugins > Enrolments > Manage enrol plugins, then purge caches.
 - Reminders need cron.
 - Only English strings ship.

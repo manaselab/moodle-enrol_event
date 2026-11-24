@@ -1,6 +1,6 @@
 # enrol_event design
 
-Status: approved and implemented. Phases 1 to 15 are done (phase 14 is the README, CHANGES and demo guide, phase 15 is the friendly slug route `/enrol_event/<slug>`, a redirect to `view.php?e=<slug>`; calendar, `.ics` and messages keep the `view.php` URL). Where the code differs from this text, the code and the README win. Known differences: events and observers are used instead of the hooks in `db/hooks.php` (none exists), the cancel link is `cancel.php?enrolid=<instanceid>` (not a registration id), `ics.php` does not use `NO_MOODLE_COOKIES`, the landing page shows the event timezone (decision 9, not the browser timezone), the slug is not suggested from the course short name, and the user deletion hook is not implemented.
+Status: approved and implemented. Phases 1 to 15 are done (phase 14 is the README, CHANGES and demo guide, phase 15 is the friendly slug route `/enrol_event/<slug>`, a redirect to `view.php?e=<slug>`; calendar, `.ics` and messages keep the `view.php` URL). Where the code differs from this text, the code and the README win. Known differences: events and observers are used instead of the hooks in `db/hooks.php` (none exists), the cancel link is `cancel.php?enrolid=<instanceid>` (not a registration id), `ics.php` does not use `NO_MOODLE_COOKIES`, the landing page shows the event timezone (decision 9, not the browser timezone), the course calendar event links to the course page (only the site event links to the landing page), and after registering the user returns to the landing page, not to the course.
 
 Keywords MUST, MUST NOT, SHOULD, MAY follow RFC 2119.
 
@@ -230,7 +230,7 @@ Shared rules for every submit:
 1. At submit, `registered count >= maxplaces` and `maxplaces > 0`.
 2. Waiting list on: status waiting, no course enrolment, "waiting list" message with the cancel link.
 3. Waiting list off: no row is stored, the page shows "This event is full". While full, the landing page shows the "Full" badge and disables the Register button.
-4. A seat frees up when a registration is cancelled (4.4), the user is unenrolled by any path (hook `before_user_enrolment_removed`), or a manager raises `maxplaces`.
+4. A seat frees up when a registration is cancelled (4.4), the user is unenrolled by any path (observer of `\core\event\user_enrolment_deleted`), or a manager raises `maxplaces`.
 5. Under the lock, promote the oldest waiting row by `timeregistered`: enrol, status registered, event `registration_promoted`, "promoted" message with `.ics` and the cancel link. Repeat while seats remain.
 6. A manager MAY promote by hand from the report, even above capacity, with a confirmation dialog.
 
@@ -238,8 +238,8 @@ Shared rules for every submit:
 
 Cancelling always requires login and an explicit confirmation. Three paths, one service method:
 
-1. Landing page, logged in: "Cancel my registration" links to `cancel.php?id=<enrolid>`. Capability `enrol/event:unenrolself`.
-2. Emailed `{cancelurl}`: the same `cancel.php?id=<regid>` page. `cancel.php` calls `require_login()`. An anonymous user is sent to the login page and returned to the cancel page (`$SESSION->wantsurl`). The registration MUST belong to the current user, unless the user has `enrol/event:manage`.
+1. Landing page, logged in: "Cancel my registration" links to `cancel.php?enrolid=<instanceid>`. Capability `enrol/event:unenrolself`.
+2. Emailed `{cancelurl}`: the same `cancel.php?enrolid=<instanceid>` page. `cancel.php` calls `require_login()`. An anonymous user is sent to the login page and returned to the cancel page (`$SESSION->wantsurl`). The page always acts on the registration of the current user; there is no registration id in the URL.
 3. Manager from the report (`enrol/event:manage`).
 
 `cancel.php` shows the event and the question "Do you want to cancel your registration?" with Confirm and Keep buttons. GET never changes state, so mail gateway link scanners cannot cancel. Only a POST with `require_sesskey()` cancels.
@@ -289,7 +289,7 @@ Alternative: rate limits in a DB table. More reliable across a cluster with a fi
 
 ### 5.5 Cancel link
 
-Decision: cancelling always requires login and an explicit confirmation. `{cancelurl}` in the messages points to `cancel.php?id=<regid>`. The page calls `require_login()`, checks that the registration belongs to the current user (or that the user has `enrol/event:manage`), shows "Do you want to cancel your registration?" and cancels only on POST with `require_sesskey()`.
+Decision: cancelling always requires login and an explicit confirmation. `{cancelurl}` in the messages points to `cancel.php?enrolid=<instanceid>`. The page calls `require_login()`, acts only on the registration of the current user, shows "Do you want to cancel your registration?" and cancels only on POST with `require_sesskey()`.
 
 Why:
 - No secret in the email: a forwarded or leaked message gives nobody the power to cancel.
@@ -307,9 +307,9 @@ Implemented in phase 15 (`classes/route/controller/landing.php`): a router route
 
 ### 5.7 Calendar sync
 
-- One course event per instance: `eventtype = course`, `component = enrol_event`, `courseid`, `timestart`, `timeduration = timeend - timestart`, name from the course name, description with the landing page link. Id kept in `calendareventid`.
+- One course event per instance: `eventtype = course`, `component = enrol_event`, `courseid`, `timestart`, `timeduration = timeend - timestart`, name from the course name, description with the course page link (the site event, when enabled, links to the landing page instead). Id kept in `calendareventid`.
 - Created or updated in `add_instance()` / `update_instance()`, deleted in `delete_instance()`, hidden when the instance is disabled.
-- Core links non-module events to the course page (`event_exporter.php:82-87`), so the landing link goes in the description.
+- Core links non-module events to the course page (`event_exporter.php:82-87`). The course event description repeats that link. The site event description holds the landing link, because its viewers are not enrolled.
 - Course events are only shown to people enrolled in the course. Visitors on the Home page will not see it. Optional site event: see decision 3.
 
 ### 5.8 Public page and its security model
@@ -319,7 +319,7 @@ Implemented in phase 15 (`classes/route/controller/landing.php`): a router route
 - Visitors see: banner, course name, summary, description, dates in their browser timezone with the event timezone named, modality, on-site location, remaining places, status badge, Register button, `.ics` without meeting URL.
 - Only users with a registered row see the meeting URL: on the page, in the messages and in the `.ics` attachment.
 - Nobody but `enrol/event:viewregistrations` sees the list of registrants.
-- `ics.php` uses `NO_MOODLE_COOKIES` for public instances and never includes the meeting URL.
+- `ics.php` is a normal Moodle page (no `NO_MOODLE_COOKIES`) and public instances are served to guests. The landing `.ics` never includes the meeting URL.
 - `enrol_event_pluginfile()` serves `banner` and `description` files without login only for public, enabled instances in visible courses.
 - All admin text goes through `format_string()` / `format_text()` in the course context. Messages are rendered with `force_current_language()` set to the recipient language, so the multilang filter picks the right language.
 - The `.ics` text is escaped per RFC 5545.
@@ -354,13 +354,16 @@ Alternative: `table_sql` with `\core\dataformat::download_data()`. Fewer depende
 
 The confirmation message uses the instance subject and body. Placeholders: `{firstname}`, `{eventname}`, `{eventdate}`, `{location}`, `{meetingurl}`, `{cancelurl}`. The other messages use language strings.
 
-### Hooks (`db/hooks.php`)
+### Observers (`db/events.php`)
 
-- `core_enrol\hook\before_user_enrolment_removed`: mark the row cancelled, promote.
-- `core_enrol\hook\before_enrol_instance_deleted`: clean tables, files, calendar events.
-- `\core\event\course_deleted` (observer, `db/events.php`): removes the rows and files of the course when the plugin was disabled and core skipped `delete_instance()`. Idempotent with `delete_instance()`.
-- `core_user\hook\before_user_deleted`: delete the user's rows and answers.
-- `core_enrol\hook\after_enrol_instance_status_updated`: show or hide calendar events.
+The plugin has no `db/hooks.php`. It uses event observers and the `enrol_plugin` methods.
+
+- `\core\event\user_enrolment_deleted`: mark the row cancelled and promote the next person on the waiting list.
+- `\core\event\course_deleted`: removes the rows and files of the course when the plugin was disabled and core skipped `delete_instance()`. Idempotent with `delete_instance()`.
+- `\core\event\course_updated`: keeps the calendar events in step with the course.
+- The plugin's own `registration_created`, `registration_waitlisted`, `registration_promoted` and `registration_cancelled` events: send the messages.
+- `delete_instance()` cleans tables, files and calendar events, and `update_status()` shows or hides the calendar events.
+- User deletion is handled by the privacy provider (export and delete on request), not by an observer.
 
 The core course welcome message is off for this plugin (`send_course_welcome_message_to_user` not used); the confirmation message replaces it.
 
@@ -422,7 +425,7 @@ Each commit carries its tests and keeps phpcs clean.
 4. `feat: add public landing page and ics export` (renderables, templates, styles.css, pluginfile, slug lookup).
 5. `feat: register logged-in users` (form, login redirect with return URL, registration manager, seat lock, events).
 6. `feat: add registration rate limit`.
-7. `feat: add waiting list, promotion and cancellation` (cancel.php with login and confirmation, page cancel, hooks).
+7. `feat: add waiting list, promotion and cancellation` (cancel.php with login and confirmation, page cancel, observers).
 8. `feat: add notifications and reminder task` (messages.php, placeholders, `.ics` attachment).
 9. `feat: sync calendar events`.
 10. `feat: add registrations report and manual actions`.
