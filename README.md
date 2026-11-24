@@ -242,6 +242,7 @@ To override the template, copy it to `theme/manaselab/templates/enrol_event/land
 - **Calendar entries link to the course page,** not the landing page.
 - **Rate limit cache** is per node on a file-based cache store.
 - **Deleting a user** marks their registration cancelled through the unenrolment event. The rows stay until a privacy deletion request runs.
+- **`moodle-plugin-ci phpmd` is not clean.** `lib.php` (`enrol_plugin` size, complexity and signatures fixed by the base class) and the test classes (public method count, coupling) are accepted warnings.
 - **Maturity is alpha** (`0.1.0`).
 
 ## Testing
